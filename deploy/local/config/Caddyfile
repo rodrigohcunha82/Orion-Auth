@@ -1,0 +1,33 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+(orion_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}
+
+# Certificado emitido pela CA exclusiva de homologacao (lab\pki). Sem tls internal/insecure.
+auth.orion.test {
+	tls /certs/server.crt /certs/server.key
+	import orion_headers
+	reverse_proxy web:8080
+}
+
+api-auth.orion.test {
+	tls /certs/server.crt /certs/server.key
+	encode zstd gzip
+	import orion_headers
+	reverse_proxy api:8080
+}
+
+s3-auth.orion.test {
+	tls /certs/server.crt /certs/server.key
+	import orion_headers
+	reverse_proxy storage:3200
+}
