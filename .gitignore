@@ -6,3 +6,8 @@
 CLAUDE.local.md
 
 node_modules/
+
+# Orion: never commit signing material
+*.jks
+*.keystore
+orion-passwords*

@@ -1,0 +1,183 @@
+name: Orion Auth - CI
+
+# Gatilhos nao confiaveis (pull_request, inclusive de forks) NUNCA recebem segredos:
+# os jobs abaixo usam apenas permissoes de leitura. A assinatura do APK ocorre somente
+# em workflow_dispatch / tags protegidas, no job "android-release" (environment com aprovacao).
+on:
+    pull_request:
+        paths:
+            - "mobile/**"
+            - "rust/**"
+            - "scripts/orion/**"
+            - ".github/workflows/orion-ci.yml"
+            - "deploy/**"
+    push:
+        branches: [main]
+        tags: ["orion-v*"]
+    workflow_dispatch:
+        inputs:
+            endpoint_env:
+                description: "Ambiente do endpoint (dev, staging, prod)"
+                type: choice
+                options: [dev, staging, prod]
+                default: staging
+            publish_apk_artifact:
+                description: "Publicar o APK assinado como artifact (repositorio publico: visivel a qualquer usuario logado!)"
+                type: boolean
+                default: false
+
+permissions:
+    contents: read
+
+concurrency:
+    group: orion-ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    flutter-analyze-test:
+        name: Flutter analyze + testes
+        runs-on: ubuntu-24.04
+        timeout-minutes: 60
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  submodules: true
+                  persist-credentials: false
+            - uses: ./.github/actions/setup-flutter
+            - name: Rust (alvos nao necessarios para analyze/test)
+              run: rustup component add rustfmt
+            - run: flutter pub get --enforce-lockfile
+              working-directory: mobile
+            - run: cargo codegen frb auth
+              working-directory: rust
+            - name: Analyze
+              run: flutter analyze --no-fatal-infos
+              working-directory: mobile/apps/auth
+            - name: Testes unitarios/widget
+              env:
+                  ENTE_AUTH_FRB_LIBRARY: ${{ github.workspace }}/rust/target/debug/libente_auth_frb.so
+              run: |
+                  (cd ../../../rust && cargo build -p ente-auth-frb --features flutter --locked)
+                  flutter test --reporter expanded
+              working-directory: mobile/apps/auth
+
+    security-scan:
+        name: Dependencias (OSV)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: OSV-Scanner (pubspec.lock + Cargo.lock)
+              run: |
+                  docker run --rm -v "$PWD:/src:ro" ghcr.io/google/osv-scanner:v2.8.0 \
+                    --lockfile=/src/mobile/pubspec.lock --lockfile=/src/rust/Cargo.lock
+
+    compose-validate:
+        name: Docker Compose (deploy/)
+        runs-on: ubuntu-24.04
+        timeout-minutes: 10
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - name: Validar compose se existir (pasta pertence ao workstream de backend)
+              run: |
+                  shopt -s nullglob
+                  files=(deploy/docker-compose*.yml deploy/compose*.yml deploy/docker-compose*.yaml)
+                  if [ ${#files[@]} -eq 0 ]; then echo "deploy/ sem compose: nada a validar"; exit 0; fi
+                  for f in "${files[@]}"; do
+                    echo "== $f"
+                    # variaveis obrigatorias ausentes sao esperadas: valida somente a sintaxe
+                    docker compose -f "$f" config --quiet --no-interpolate || exit 1
+                  done
+
+    android-release:
+        name: APK assinado (manual/tag)
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/orion-v')
+        needs: [flutter-analyze-test, security-scan]
+        runs-on: ubuntu-24.04
+        timeout-minutes: 90
+        # Environment com revisores obrigatorios; segredos e variaveis ficam la.
+        environment: orion-release
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  submodules: true
+                  persist-credentials: false
+            - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+              with:
+                  distribution: temurin
+                  java-version: "17"
+            - uses: ./.github/actions/setup-flutter
+            - name: Android SDK/NDK e Rust
+              run: |
+                  yes | sdkmanager --licenses > /dev/null || true
+                  sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+                  rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+                  rustup component add rustfmt
+            - run: flutter pub get --enforce-lockfile
+              working-directory: mobile
+            - run: cargo codegen frb auth
+              working-directory: rust
+            - name: Resolver endpoint
+              id: ep
+              env:
+                  ENDPOINT_DEV: ${{ vars.ORION_ENDPOINT_DEV }}
+                  ENDPOINT_STAGING: ${{ vars.ORION_ENDPOINT_STAGING }}
+                  ENDPOINT_PROD: ${{ vars.ORION_ENDPOINT_PROD }}
+                  CHOICE: ${{ inputs.endpoint_env || 'prod' }}
+              run: |
+                  case "$CHOICE" in dev) v="$ENDPOINT_DEV";; staging) v="$ENDPOINT_STAGING";; *) v="$ENDPOINT_PROD";; esac
+                  case "$v" in https://*) ;; *) echo "::error::Variavel ORION_ENDPOINT_* ausente ou nao https"; exit 1;; esac
+                  echo "::add-mask::$v"
+                  echo "endpoint=$v" >> "$GITHUB_OUTPUT"
+            - name: Keystore (a partir de segredo, fora do workspace)
+              env:
+                  KS_B64: ${{ secrets.ORION_KEYSTORE_BASE64 }}
+              run: |
+                  umask 077
+                  printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/orion.jks"
+            - name: Build release
+              working-directory: mobile/apps/auth
+              env:
+                  SIGNING_KEY_PATH: ${{ runner.temp }}/orion.jks
+                  SIGNING_KEY_ALIAS: ${{ secrets.ORION_KEY_ALIAS }}
+                  SIGNING_KEY_PASSWORD: ${{ secrets.ORION_KEY_PASSWORD }}
+                  SIGNING_STORE_PASSWORD: ${{ secrets.ORION_STORE_PASSWORD }}
+                  ORG_GRADLE_PROJECT_orionCommit: ${{ github.sha }}
+                  ENDPOINT: ${{ steps.ep.outputs.endpoint }}
+              run: |
+                  flutter build apk --flavor orion --release \
+                    --build-name "1.0.0" --build-number "${{ github.run_number }}" \
+                    --dart-define=endpoint="$ENDPOINT" --dart-define=cronetHttpNoPlay=true
+            - name: SHA256, assinatura e dependencias
+              run: |
+                  mkdir -p out
+                  cp mobile/apps/auth/build/app/outputs/flutter-apk/app-orion-release.apk out/Orion-Auth-release.apk
+                  cd out
+                  sha256sum Orion-Auth-release.apk | tee Orion-Auth-release.apk.sha256
+                  "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs Orion-Auth-release.apk | tee apksigner.txt
+                  (cd ../mobile && flutter pub deps --style=list) > dependencies.txt
+                  echo "commit=${GITHUB_SHA}" > build-info.txt
+            - name: Remover keystore
+              if: always()
+              run: shred -u "$RUNNER_TEMP/orion.jks" || rm -f "$RUNNER_TEMP/orion.jks"
+            - name: Publicar relatorios (sem APK)
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: orion-auth-reports
+                  path: |
+                      out/*.sha256
+                      out/apksigner.txt
+                      out/dependencies.txt
+                      out/build-info.txt
+                  retention-days: 14
+            - name: Publicar APK (opcional, explicito)
+              if: inputs.publish_apk_artifact == true
+              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              with:
+                  name: orion-auth-apk
+                  path: out/Orion-Auth-release.apk
+                  retention-days: 3

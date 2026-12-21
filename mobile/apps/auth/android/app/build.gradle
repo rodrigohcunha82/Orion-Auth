@@ -86,6 +86,7 @@ android {
         orion {
             dimension "default"
             applicationId "br.com.orion.auth"
+            manifestPlaceholders = [applicationName: "io.ente.auth.OrionApplication"]
             resValue "string", "orion_source_commit", (project.findProperty("orionCommit") ?: "unknown").toString()
         }
     }
