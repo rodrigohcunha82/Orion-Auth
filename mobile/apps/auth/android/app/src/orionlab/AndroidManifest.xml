@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Orion Auth LAB (flavor "orionlab"): SOMENTE homologacao local.
+         Igual ao flavor orion, mas com network-security-config que confia na
+         CA privada do laboratorio como ancora ADICIONAL (sistema continua
+         confiado; validacao TLS nunca e desabilitada; sem HTTP em claro). -->
+    <application
+        android:label="Orion Auth LAB"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config"
+        tools:replace="android:label,android:usesCleartextTraffic">
+
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER" tools:node="remove"/>
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".QuickTileService"
+            android:label="Orion Auth LAB"
+            tools:replace="android:label" />
+
+        <meta-data android:name="io.sentry.dsn" tools:node="remove" />
+    </application>
+</manifest>

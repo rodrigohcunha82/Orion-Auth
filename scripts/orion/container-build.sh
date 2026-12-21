@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Orion Auth - build dentro do container (Linux). Ver docs/ANDROID-BUILD.md.
 # Entrada: /input/source.tar (codigo), /output (saida). Variaveis:
-#   MODE=test|build           (padrao: build)
+#   MODE=test|build|lab           (padrao: build)
 #   ORION_ENDPOINT            URL https do Museum (obrigatoria no build)
 #   ORION_VERSION             ex. 1.0.0 (padrao 1.0.0)
 #   ORION_BUILD_NUMBER        ex. 1 (padrao 1)
@@ -43,21 +43,30 @@ case "$ORION_ENDPOINT" in https://*) ;; *) echo "ORION_ENDPOINT deve ser https:/
 case "$ORION_ENDPOINT" in https://api.ente.com*) echo "Endpoint publico do Ente nao permitido"; exit 1;; esac
 
 cd apps/auth
+FLAVOR=orion; OUTNAME="Orion-Auth-v${VERSION}-release.apk"; REPORT_DIR="$OUT"
+if [ "$MODE" = "lab" ]; then
+  # LAB: CA publica do laboratorio como ancora adicional, SOMENTE neste flavor.
+  [ -f /input/ca/orion-lab-ca.crt ] || { echo "CA do lab ausente em /input/ca"; exit 1; }
+  mkdir -p android/app/src/orionlab/res/raw
+  cp /input/ca/orion-lab-ca.crt android/app/src/orionlab/res/raw/orion_lab_ca.crt
+  FLAVOR=orionlab; OUTNAME="Orion-Auth-v${VERSION}-lab.apk"; REPORT_DIR="$OUT/lab"
+  mkdir -p "$REPORT_DIR"
+fi
 export ORG_GRADLE_PROJECT_orionCommit="$ORION_COMMIT"
-flutter build apk --flavor orion --release \
+flutter build apk --flavor "$FLAVOR" --release \
   --build-name "$VERSION" --build-number "$BUILDNO" \
   --dart-define=endpoint="$ORION_ENDPOINT" \
-  --dart-define=cronetHttpNoPlay=true 2>&1 | tee "$OUT/build.log"
+  --dart-define=cronetHttpNoPlay=true 2>&1 | tee "$REPORT_DIR/build.log"
 
 APK_DIR=build/app/outputs/flutter-apk
-APK=$(ls "$APK_DIR"/app-orion-release*.apk | head -1)
-cp "$APK" "$OUT/Orion-Auth-v${VERSION}-release.apk"
-cd "$OUT"
-sha256sum "Orion-Auth-v${VERSION}-release.apk" | tee "Orion-Auth-v${VERSION}-release.apk.sha256"
+APK=$(ls "$APK_DIR"/app-"$FLAVOR"-release*.apk | head -1)
+cp "$APK" "$REPORT_DIR/$OUTNAME"
+cd "$REPORT_DIR"
+sha256sum "$OUTNAME" | tee "$OUTNAME.sha256"
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)
-"$BT/apksigner" verify --verbose --print-certs "Orion-Auth-v${VERSION}-release.apk" > apksigner.txt 2>&1 || true
+"$BT/apksigner" verify --verbose --print-certs "$OUTNAME" > apksigner.txt 2>&1 || true
 cat apksigner.txt
-"$BT/aapt2" dump badging "Orion-Auth-v${VERSION}-release.apk" | head -5 > badging.txt || true
+"$BT/aapt2" dump badging "$OUTNAME" | head -5 > badging.txt || true
 cat badging.txt
-( cd /work/src/mobile && flutter pub deps --style=list > "$OUT/dependencies.txt" 2>&1 || true )
-echo "commit=$ORION_COMMIT version=$VERSION+$BUILDNO" > build-info.txt
+( cd /work/src/mobile && flutter pub deps --style=list > "$REPORT_DIR/dependencies.txt" 2>&1 || true )
+echo "commit=$ORION_COMMIT version=$VERSION+$BUILDNO flavor=$FLAVOR" > build-info.txt
