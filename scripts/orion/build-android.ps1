@@ -26,7 +26,7 @@ if ($Mode -eq 'build' -and $dirty) { throw 'Arvore git suja: commite antes de ge
 New-Item -ItemType Directory -Force $OutDir | Out-Null
 $work = Join-Path $env:TEMP "orion-build-$commit"
 New-Item -ItemType Directory -Force $work | Out-Null
-git archive --format=tar -o "$work\source.tar" HEAD
+git -c core.autocrlf=false -c core.eol=lf archive --format=tar -o "$work\source.tar" HEAD
 if ($Mode -eq 'test' -and $dirty) {
   # inclui alteracoes locais nao commitadas apenas em modo teste
   git ls-files -co --exclude-standard | Set-Content -Encoding ascii "$work\files.txt"
