@@ -25,3 +25,27 @@ Nota: o APK é validado por assinatura/metadados (`apksigner`, `aapt2`), não po
 - Tamanho 77.824.043 bytes; SHA256 `9eb204f00e161d643d85c93ffb30fe609190b2fa1671a032ec0fd8f61619227f`.
 - Endereço do servidor no build: **placeholder** `https://orion-auth.invalid`. Refaça o build com o endpoint real antes de usar.
 - `OrionApplication` presente no dex (FLAG_SECURE ligado por código; efeito em aparelho não testado).
+
+## Homologação em emulador (variante LAB) — fase 2
+
+Ambiente: AVD `orion_lab` (Pixel 6, Android 14/API 34, x86_64 google_apis, WHPX), `-dns-server 127.0.0.1` + CoreDNS `orion-lab-dns` (`*.orion.test` -> 10.0.2.2), pilha de laboratório em Docker no host. APK LAB `br.com.orion.auth.lab` 1.0.0+1, SHA256 `334ba54d1c2c166fe482ed4e79a3286f291b1066ad3fba63dfa87312ee8c34c2`. Dados fictícios apenas.
+
+| Teste | Resultado |
+|---|---|
+| Instalação e atualização (`install -r`, mesma chave LAB) | PASS |
+| DNS privado + TLS com CA do lab como âncora adicional (sem bypass) | PASS |
+| Criação de conta (OTT via Mailpit), chave de recuperação | PASS |
+| Adicionar TOTP manual (SHA1); código == cálculo HOTP independente em Python | PASS |
+| Sincronização: `pm clear` + novo login restaura e decifra as entradas (perda de dispositivo, com senha) | PASS |
+| Offline (modo avião): abre, mostra códigos, adiciona entrada, sincroniza ao reconectar | PASS |
+| Persistência após reinício dos contêineres | PASS |
+| Exportação criptografada (exige autenticação do dispositivo; sem segredos em claro) | PASS |
+| Importação criptografada (senha errada rejeitada; correta importa) | PASS |
+| `FLAG_SECURE` (screencap do app = 0 bytes) | PASS |
+| Bloqueio do app (dispositivo/PIN): bloqueia ao voltar do segundo plano; PIN errado não abre, correto abre | PASS |
+| Limpeza automática do clipboard em primeiro plano (~30 s) | PASS |
+| Limpeza do clipboard com app em segundo plano | **FAIL** (lacuna conhecida: timer Dart não lê clipboard em segundo plano no Android 10+) |
+| Tráfego: 26 consultas DNS, todas `api-auth.orion.test`; sockets do app só para 10.0.2.2:443 | PASS |
+| `verify_release_clean.py` no APK de produção (sem CA do lab, sem `.test`) | PASS |
+
+NÃO EXECUTADOS: comparação com a UI web (sem navegador disponível; a UI web é somente leitura — a sincronização foi comprovada por novo login), escaneamento de QR, biometria real (só credencial do dispositivo), editar/excluir, SHA256/SHA512/8 dígitos/períodos no aparelho (cobertos só por testes unitários), SaaSPass (sem importador dedicado). Resultado: 14 PASS, 1 FAIL, itens acima não executados. Não equivale a homologação Android completa.

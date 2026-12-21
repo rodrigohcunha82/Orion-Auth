@@ -34,3 +34,8 @@ Limite da auditoria: foi feita por leitura/grep do código; **não** houve captu
 
 ## Nota sobre Sentry
 As classes da biblioteca Sentry ainda existem no APK (dependência upstream), mas sem DSN (nulo) ela fica inativa e nada é enviado. Remover a biblioteca exigiria alterar o núcleo; fica como melhoria opcional.
+
+### Android: variante LAB e auditoria de rede (fase 2)
+- A CA do lab (nameConstraints `orion.test`) só existe na variante `orionlab`; verificado por `verify_release_clean.py`. TLS nunca é desabilitado.
+- Auditoria no emulador: todo DNS/tráfego do app foi para `api-auth.orion.test` (10.0.2.2:443); nenhuma conexão externa.
+- Lacuna: o auto-limpar do clipboard não funciona com o app em segundo plano (Android 10+). Pendente: limpeza nativa ou ao retomar.

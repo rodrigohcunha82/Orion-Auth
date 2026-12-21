@@ -51,3 +51,12 @@
 - Debug builds (`.debug`) não são usados para dados reais.
 - O manifest do flavor (`src/orion/AndroidManifest.xml`) remove a categoria LAUNCHER da `MainActivity` (o ícone vem dos *activity-alias*, como nos flavors `independent`/`fdroid`).
 - `FLAG_SECURE` em todas as telas via `OrionApplication.kt` (flavor `orion`).
+
+## Variante LAB (homologação local)
+
+- Flavor `orionlab`: `br.com.orion.auth.lab`, nome "Orion Auth LAB", ícone com selo "LAB", endpoint `https://api-auth.orion.test`.
+- Build: `pwsh scripts\orion\Build-OrionAuthLab.ps1` (parâmetros `-Version -BuildNumber -Endpoint -CaPath -OutDir -KeystorePath -KeyAlias`). Gera `D:\LAB\Orion-Auth\dist\Orion-Auth-v1.0.0-lab.apk` + `.sha256`. Não há `gradlew assembleLab` nem `android/scripts/build-lab.ps1`.
+- Assinatura com keystore LAB própria, fora do git (`%USERPROFILE%\.orion-lab-signing`); nunca a chave de produção.
+- A CA pública do lab (`lab\pki\orion-lab-ca.crt`) é injetada só no build LAB (`res/raw`, ignorado pelo git) e confiada via `network_security_config` (âncora adicional; cleartext desligado). O cliente Rust (rustls) ignora o NSC, por isso `OrionLabApplication` define `SSL_CERT_FILE`.
+- `python scripts\orion\verify_release_clean.py <apk>` comprova que o APK de release não contém CA do lab nem endpoint `.test` (também executado no CI).
+- Emulador: `emulator -avd orion_lab -dns-server 127.0.0.1` com `Start-OrionAuth.ps1 -WithDns` (CoreDNS) ativo; sem editar `hosts` nem desabilitar TLS.

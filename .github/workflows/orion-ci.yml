@@ -159,6 +159,7 @@ jobs:
                   cd out
                   sha256sum Orion-Auth-release.apk | tee Orion-Auth-release.apk.sha256
                   "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs Orion-Auth-release.apk | tee apksigner.txt
+                  python3 ../scripts/orion/verify_release_clean.py Orion-Auth-release.apk | tee verify-clean.txt
                   (cd ../mobile && flutter pub deps --style=list) > dependencies.txt
                   echo "commit=${GITHUB_SHA}" > build-info.txt
             - name: Remover keystore
