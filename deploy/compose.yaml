@@ -1,0 +1,135 @@
+# Orion Auth - backend (Museum) para Ente Auth. Ver docs/DEPLOY-MEXFS02.md.
+# Imagens fixadas por digest (sem "latest"). Atualize via scripts/update.sh.
+name: ${ORION_PREFIX:-orion-auth}
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE}
+    container_name: ${ORION_PREFIX:-orion-auth}-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d $${POSTGRES_DB} -U $${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [orion-net]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${POSTGRES_MEM_LIMIT:-512m}
+    cpus: ${POSTGRES_CPUS:-1.0}
+    logging: *logging
+
+  storage:
+    image: ${STORAGE_IMAGE}
+    container_name: ${ORION_PREFIX:-orion-auth}-storage
+    restart: unless-stopped
+    environment:
+      MINIO_ROOT_USER: ${STORAGE_USER}
+      MINIO_ROOT_PASSWORD: ${STORAGE_PASSWORD}
+    command: server /data --address ":3200" --console-address "127.0.0.1:3201"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3200/minio/health/live"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    volumes:
+      - minio:/data
+    networks: [orion-net]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${STORAGE_MEM_LIMIT:-256m}
+    cpus: ${STORAGE_CPUS:-0.5}
+    logging: *logging
+    post_start:
+      - command: |
+          sh -c '
+          i=0
+          while ! mc alias set h0 http://127.0.0.1:3200 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1
+          do
+            i=$$((i+1)); [ $$i -gt 60 ] && exit 1
+            sleep 0.5
+          done
+          mc mb -p h0/b2-eu-cen
+          '
+
+  api:
+    image: ${MUSEUM_IMAGE}
+    container_name: ${ORION_PREFIX:-orion-auth}-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    volumes:
+      - ./config/museum.yaml:/museum.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [orion-net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    mem_limit: ${API_MEM_LIMIT:-512m}
+    cpus: ${API_CPUS:-1.0}
+    logging: *logging
+
+  proxy:
+    image: ${PROXY_IMAGE}
+    container_name: ${ORION_PREFIX:-orion-auth}-proxy
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      ORION_SITE_ADDRESS: ${ORION_SITE_ADDRESS}
+    ports:
+      # Somente no endereco informado (padrao: loopback). Nunca 0.0.0.0 sem autorizacao.
+      - "${ORION_BIND_ADDR:-127.0.0.1}:${ORION_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./config/${ORION_CADDYFILE:-Caddyfile.internal}:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null --no-check-certificate https://$${ORION_SITE_ADDRESS}:443/ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [orion-net]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: ${PROXY_MEM_LIMIT:-128m}
+    cpus: ${PROXY_CPUS:-0.5}
+    logging: *logging
+
+networks:
+  orion-net:
+    name: ${ORION_PREFIX:-orion-auth}-network
+
+volumes:
+  pgdata:
+    name: ${ORION_PREFIX:-orion-auth}-pgdata
+  minio:
+    name: ${ORION_PREFIX:-orion-auth}-minio
+  caddy-data:
+    name: ${ORION_PREFIX:-orion-auth}-caddy-data
+  caddy-config:
+    name: ${ORION_PREFIX:-orion-auth}-caddy-config

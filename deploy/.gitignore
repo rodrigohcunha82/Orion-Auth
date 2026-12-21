@@ -1,0 +1,7 @@
+.env
+.backup-passphrase
+config/museum.yaml
+data/
+backups/
+logs/
+*.enc
