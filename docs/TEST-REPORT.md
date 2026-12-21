@@ -18,3 +18,10 @@ Executado em container Linux (`scripts/orion/build-android.ps1 -Mode test`), Flu
 Escaneamento de QR com câmera, biometria/PIN real, `FLAG_SECURE` efetivo, limpeza de clipboard no Android, instalação do APK, operação offline e sincronização contra o servidor real, backup/restauração ponta a ponta no aparelho, captura de tráfego. **Não declarar homologação Android completa.**
 
 Nota: o APK é validado por assinatura/metadados (`apksigner`, `aapt2`), não por execução.
+
+## APK de release (1.0.0+1, commit cf4febf9e5)
+
+- Assinatura: `apksigner verify` OK (esquema v2; signatário CN=Orion Auth; cert SHA-256 `5f710731...fd2246`). minSdk 24, targetSdk 36, pacote `br.com.orion.auth`, apenas permissões INTERNET e READ_EXTERNAL_STORAGE (<=32).
+- Tamanho 77.824.043 bytes; SHA256 `9eb204f00e161d643d85c93ffb30fe609190b2fa1671a032ec0fd8f61619227f`.
+- Endereço do servidor no build: **placeholder** `https://orion-auth.invalid`. Refaça o build com o endpoint real antes de usar.
+- `OrionApplication` presente no dex (FLAG_SECURE ligado por código; efeito em aparelho não testado).

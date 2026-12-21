@@ -31,3 +31,6 @@ Limite da auditoria: foi feita por leitura/grep do código; **não** houve captu
 - Exportes em texto claro (otpauth) contêm segredos: apague após o uso.
 - Perda do keystore de assinatura impede atualizar o APK instalado.
 - O APK gerado **não** está liberado para credenciais reais até os testes em aparelho (ver `TEST-REPORT.md`).
+
+## Nota sobre Sentry
+As classes da biblioteca Sentry ainda existem no APK (dependência upstream), mas sem DSN (nulo) ela fica inativa e nada é enviado. Remover a biblioteca exigiria alterar o núcleo; fica como melhoria opcional.
