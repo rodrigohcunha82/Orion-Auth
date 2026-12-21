@@ -23,7 +23,7 @@ Limite da auditoria: foi feita por leitura/grep do código; **não** houve captu
 
 ## Dependências
 - Dart (`mobile/pubspec.lock`, 361 pacotes): **0 vulnerabilidades conhecidas** (OSV Scanner v2.8.0).
-- Rust (`rust/Cargo.lock`, 1055 pacotes, workspace inteiro): 16 avisos (0 crítico, 0 alto, 1 médio): basic-toml, block-buffer, chrono, derivative, encoding, event-listener (corrigível 5.4.2), paste, pin-utils, ttf-parser, unsafe-libyaml, zbus_names, zvariant(+derive). A maioria é *unmaintained*/dependência de apps desktop do workspace. **Pendente:** confirmar com `cargo tree -p ente-auth-frb --target aarch64-linux-android` quais entram no APK. Não foram aplicadas alterações no lockfile (mantém paridade com upstream).
+- Rust (ust/Cargo.lock, 1055 pacotes, workspace inteiro): 16 avisos OSV (0 crítico, 0 alto, 1 médio). **Triagem para o APK** (`cargo tree -p ente-auth-frb --features flutter --target aarch64-linux-android --locked`): 12 dos 13 crates afetados (basic-toml, chrono, derivative, encoding, event-listener, paste, pin-utils, ttf-parser, unsafe-libyaml, zbus_names, zvariant, zvariant_derive) **não fazem parte da árvore Android** (são de apps desktop/CLI/Tauri do workspace). Único presente: `block-buffer 0.12.0` (GHSA-qwgh-2vcv-g2f7, médio): um *panic* capturado pode corromper a posição do buffer; exige que o callback de compressão dispare panic e que o código o capture e continue usando o buffer. Entra via `cipher`/`aes-gcm`/`chacha20poly1305`; o código das primitivas não captura panics, então o risco prático é baixo. Correção: `0.12.1` (aguardar atualização upstream do lockfile; não alterado aqui para manter paridade e não mexer em criptografia).
 - CI repete o OSV em todo PR.
 
 ## Riscos de recuperação (leia)

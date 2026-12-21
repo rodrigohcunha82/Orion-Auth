@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ORION LAB: CA privada de homologacao como ancora ADICIONAL. TLS continua validado. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/orion_lab_ca" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
