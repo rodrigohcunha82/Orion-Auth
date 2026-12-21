@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+    <title>Orion Auth</title>
+    <path d="M64 6 112 24v38c0 31-20 52-48 60C36 114 16 93 16 62V24L64 6Z" fill="#0B1020" stroke="#5B8CFF" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M44 44 64 58 84 40M64 58v22M50 92l14-12 18 12" stroke="#7CE0D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>
+    <circle cx="44" cy="44" r="5" fill="#E8EEFF"/>
+    <circle cx="84" cy="40" r="5" fill="#E8EEFF"/>
+    <circle cx="64" cy="58" r="6" fill="#5B8CFF"/>
+    <circle cx="64" cy="80" r="4.5" fill="#E8EEFF"/>
+    <circle cx="50" cy="92" r="4" fill="#7CE0D3"/>
+    <circle cx="82" cy="92" r="4" fill="#7CE0D3"/>
+</svg>

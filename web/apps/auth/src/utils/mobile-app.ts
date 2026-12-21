@@ -1,2 +1,2 @@
-export const openMobileAppDownload = () =>
-    window.open("https://ente.com/auth/#download-auth", "_blank", "noopener");
+// ORION PATCH: no external navigation. The Android APK is distributed privately.
+export const openMobileAppDownload = () => undefined;

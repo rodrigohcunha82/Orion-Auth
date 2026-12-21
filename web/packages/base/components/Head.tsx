@@ -31,13 +31,14 @@ const photosPreviewImage = "https://photos.ente.com/images/preview.png";
 export const CustomHead: React.FC<React.PropsWithChildren<CustomHeadProps>> = ({
     title,
     children,
-    description = "Ente - end-to-end encrypted cloud with open-source apps",
+    description = "Orion Auth - autenticador TOTP privado (interface web)",
     viewportContent = "width=device-width, initial-scale=1",
 }) => (
     <Head>
         {children}
         <title>{title}</title>
-        <link rel="icon" href="/images/favicon.png" type="image/png" />
+        {/* ORION PATCH: Orion favicon. */}
+        <link rel="icon" href="/images/orion-auth.svg" type="image/svg+xml" />
         <meta name="description" content={description} />
         <meta name="viewport" content={viewportContent} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />

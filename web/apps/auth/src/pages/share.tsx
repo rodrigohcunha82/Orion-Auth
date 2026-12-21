@@ -1,7 +1,6 @@
 import { prettyFormatCode } from "@/utils/format";
-import { Box, Button, Stack, Typography, useTheme } from "@mui/material";
+import { Box, Stack, Typography, useTheme } from "@mui/material";
 import { decryptMetadataJSONBytes } from "ente-auth-wasm";
-import { EnteLogo } from "ente-base/components/EnteLogo";
 import React, { useEffect, useMemo, useState } from "react";
 
 interface SharedCode {
@@ -120,7 +119,7 @@ const Page: React.FC = () => {
                 padding: "20px",
             }}
         >
-            <EnteLogo />
+            <Typography sx={{ fontWeight: 700 }}>Orion Auth</Typography>
 
             <Box sx={{ width: "min(100%, 300px)" }}>
                 {error && (
@@ -209,19 +208,7 @@ const Page: React.FC = () => {
                 )}
             </Box>
 
-            <Button
-                color="accent"
-                sx={{
-                    backgroundColor: "accent.light",
-                    borderRadius: "25px",
-                    padding: "15px 30px",
-                    marginBottom: "42px",
-                }}
-                href="https://ente.com/auth"
-                target="_blank"
-            >
-                Try Ente Auth
-            </Button>
+            {/* ORION PATCH: removed external "Try Ente Auth" link. */}
         </Stack>
     );
 };

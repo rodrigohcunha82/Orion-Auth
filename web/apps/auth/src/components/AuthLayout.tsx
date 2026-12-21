@@ -1,17 +1,14 @@
 import { clearExtensionUnlock, isExtensionPopup } from "@/services/extension";
-import { openMobileAppDownload } from "@/utils/mobile-app";
 import {
     Cancel01Icon,
     Logout03Icon,
     MoreVerticalIcon,
     Search01Icon,
-    SmartPhone01Icon,
     SquareLock01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
     Box,
-    Divider,
     IconButton,
     InputBase,
     Menu,
@@ -91,8 +88,8 @@ const TopBar: React.FC<TopBarProps> = ({ searchTerm, onSearchTermChange }) => (
     >
         <Box
             component="img"
-            src="/images/app-icons/auth.svg"
-            alt="Ente Auth"
+            src="/images/orion-auth.svg"
+            alt="Orion Auth"
             draggable={false}
             sx={{ width: 30, height: 30, flexShrink: 0 }}
         />
@@ -243,11 +240,6 @@ const AccountMenu: React.FC = () => {
 
     const close = () => setAnchorEl(null);
 
-    const handleGetApp = () => {
-        close();
-        openMobileAppDownload();
-    };
-
     const handleLogout = () => {
         close();
         showMiniDialog({
@@ -299,15 +291,6 @@ const AccountMenu: React.FC = () => {
                     list: { sx: { py: 0.5 } },
                 }}
             >
-                <MenuItem onClick={handleGetApp} sx={menuItemSx}>
-                    <HugeiconsIcon
-                        icon={SmartPhone01Icon}
-                        size={18}
-                        strokeWidth={1.8}
-                    />
-                    {t("auth_get_mobile_app")}
-                </MenuItem>
-                <Divider sx={{ my: "4px !important" }} />
                 <MenuItem
                     onClick={handleLogout}
                     sx={{ ...menuItemSx, color: "critical.main" }}

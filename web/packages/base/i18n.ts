@@ -78,6 +78,12 @@ const closestSupportedLocale = (
     const ss = savedLocaleString;
     if (ss && includes(supportedLocales, ss)) return ss;
 
+    // ORION PATCH: default to a build-time locale (pt-BR) when the user has
+    // not chosen one, instead of the browser's language.
+    const orionDefault = process.env.NEXT_PUBLIC_ORION_DEFAULT_LOCALE;
+    if (orionDefault && includes(supportedLocales, orionDefault))
+        return orionDefault;
+
     for (const ls of getUserLocales()) {
         if (ls && includes(supportedLocales, ls)) return ls;
 

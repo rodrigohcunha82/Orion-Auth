@@ -1,7 +1,5 @@
 import { Box, Stack, Typography } from "@mui/material";
-import { EnteLogo } from "ente-base/components/EnteLogo";
 import React from "react";
-import { Trans } from "react-i18next";
 import { GetAppPrompt } from "./GetAppPrompt";
 
 export const EmptyState: React.FC = () => (
@@ -42,7 +40,7 @@ export const EmptyState: React.FC = () => (
             <Box
                 component="img"
                 alt=""
-                src="/images/auth-ducky.svg"
+                src="/images/orion-auth.svg"
                 draggable={false}
                 sx={{
                     position: "absolute",
@@ -76,10 +74,8 @@ export const EmptyState: React.FC = () => (
                 },
             }}
         >
-            <Trans
-                i18nKey="welcome_to_ente_title"
-                components={{ a: <EnteLogo /> }}
-            />
+            {/* ORION PATCH: plain brand name instead of the Ente logo. */}
+            Orion Auth
         </Typography>
         <GetAppPrompt />
     </Stack>

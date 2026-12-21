@@ -7,7 +7,7 @@ import { authLogout } from "@/services/logout";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/outfit";
 import { Button, CssBaseline, Stack } from "@mui/material";
-import { ThemeProvider } from "@mui/material/styles";
+import { ThemeProvider, useColorScheme } from "@mui/material/styles";
 import { AuthPageProvider } from "ente-accounts/components/auth/AuthPageProvider";
 import { savedLocalUser } from "ente-accounts/services/accounts-db";
 import { isExtension, staticAppTitle } from "ente-base/app";
@@ -23,7 +23,8 @@ import {
     useSetupI18n,
     useSetupLogs,
 } from "ente-base/components/utils/hooks-app";
-import { authTheme } from "ente-base/components/utils/theme";
+import { AutoLock } from "@/orion/AutoLock";
+import { orionTheme } from "@/orion/theme";
 import { BaseContext, deriveBaseContext } from "ente-base/context";
 import log from "ente-base/log";
 import { logStartupBanner } from "ente-base/log-web";
@@ -31,6 +32,15 @@ import { t } from "i18next";
 import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+
+// ORION PATCH: dark theme is mandatory.
+const ForceDark: React.FC = () => {
+    const { mode, setMode } = useColorScheme();
+    useEffect(() => {
+        if (mode !== "dark") setMode("dark");
+    }, [mode, setMode]);
+    return null;
+};
 
 const App: React.FC<AppProps> = ({ Component, pageProps }) => {
     useSetupLogs();
@@ -99,12 +109,14 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
     const title = isI18nReady ? t("title_auth") : staticAppTitle;
 
     return (
-        <ThemeProvider theme={authTheme}>
+        <ThemeProvider theme={orionTheme} defaultMode="dark">
+            <ForceDark />
             <CustomHead title={title} />
             <CssBaseline enableColorScheme />
             <AttributedMiniDialog {...miniDialogProps} appearance="centered" />
 
             <BaseContext value={baseContext}>
+                <AutoLock />
                 <AuthPageProvider value={authPageConfig}>
                     {!isI18nReady || extensionState === "loading" ? (
                         <LoadingIndicator />

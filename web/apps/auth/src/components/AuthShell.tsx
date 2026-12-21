@@ -9,11 +9,12 @@ interface AuthShellProps extends React.PropsWithChildren {
 }
 
 const authenticatorAuthTheme: AuthPresentationConfig = {
-    primary: "#9610d6",
-    primaryHover: "#8e0fcb",
-    primaryActive: "#750ca8",
-    focus: "#9610d6",
-    focusDark: "#c76cff",
+    // ORION PATCH: Orion accent palette (upstream: purple #9610d6).
+    primary: "#3F6BE0",
+    primaryHover: "#3459C0",
+    primaryActive: "#2A479A",
+    focus: "#5B8CFF",
+    focusDark: "#7CE0D3",
     link: "#000",
     linkDark: "#fff",
     termsLink: "#000",
