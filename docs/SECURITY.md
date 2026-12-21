@@ -19,3 +19,9 @@
 5. Ainda não executados no MEXFS02: inventário, firewall, reboot real, renovação de certificado, restore a partir de backup do servidor.
 6. Tag/imagem upstream do Museum foi fixada por digest a partir de `latest` no momento do pull; acompanhar atualizações de segurança upstream.
 <!-- END backend -->
+
+<!-- BEGIN web -->
+## Interface web
+
+CSP estrita, sem serviços externos, bloqueio por inatividade, container não-root somente leitura; `npm audit` de produção sem achados (achado `tar` só em build). Ver [WEB.md](WEB.md).
+<!-- END web -->

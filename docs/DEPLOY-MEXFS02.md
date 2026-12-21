@@ -80,3 +80,9 @@ Backup/restore: ver `BACKUP-RESTORE.md`. Logs: `docker logs` (rotação 10 MB ×
 2. Inventário e escolha do endpoint (VPN/IP/domínio reais).
 3. Configurar `BACKUP_REMOTE` (destino fora do servidor) e guardar a passphrase fora dele.
 4. Teste de reboot real e de renovação de certificado no host.
+
+<!-- BEGIN web -->
+## Interface web (opcional)
+
+Subir com `docker compose -f compose.yaml -f compose.web.yaml --env-file .env up -d --build` (porta 8444, restrita à VPN). Veja [WEB.md](WEB.md).
+<!-- END web -->

@@ -30,3 +30,9 @@ Também verificados manualmente: `install.sh` idempotente (reexecução sem alte
 
 Observação do ambiente: no Windows, `openssl` emite CRLF; os scripts removem `\r` e usam `tar --force-local`/`cygpath -m`. No Linux (MEXFS02) esses ajustes são inócuos, mas a suíte completa precisa ser repetida lá.
 <!-- END backend -->
+
+<!-- BEGIN web -->
+## Interface web
+
+Vitest 19/19, build da imagem OK, E2E local `deploy/tests/web-e2e.mjs` 14/14 (dados fictícios). Android↔Web real e MEXFS02: NÃO EXECUTADOS. Detalhes em [WEB.md](WEB.md).
+<!-- END web -->
