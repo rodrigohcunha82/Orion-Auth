@@ -1,0 +1,42 @@
+# Orion Auth - override da interface web. Nao edita compose.yaml (arquivo do backend).
+# Uso (a partir de deploy/):
+#   docker compose -f compose.yaml -f compose.web.yaml --env-file .env up -d --build
+# Variaveis adicionais (ver .env.web.example): ORION_API_ENDPOINT, ORION_WEB_PORT.
+# O proxy deve usar um Caddyfile que sirva o site web:
+#   ORION_CADDYFILE=Caddyfile.web.internal  (ou Caddyfile.web.acme)
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web/Dockerfile
+    image: ${ORION_WEB_IMAGE:-orion-auth-web:local}
+    container_name: ${ORION_PREFIX:-orion-auth}-web
+    restart: unless-stopped
+    environment:
+      ORION_API_ENDPOINT: "${ORION_API_ENDPOINT:?defina ORION_API_ENDPOINT no .env}"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [orion-net]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    mem_limit: ${WEB_MEM_LIMIT:-128m}
+    cpus: ${WEB_CPUS:-0.5}
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  proxy:
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "${ORION_BIND_ADDR:-127.0.0.1}:${ORION_WEB_PORT:-8444}:8444"

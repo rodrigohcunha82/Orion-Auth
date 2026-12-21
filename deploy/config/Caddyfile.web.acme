@@ -1,0 +1,24 @@
+{
+	admin off
+}
+
+(orion_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+}
+
+# API (Museum) - identico a Caddyfile.acme. ACME publico so com autorizacao.
+{$ORION_SITE_ADDRESS} {
+	encode zstd gzip
+	import orion_headers
+	reverse_proxy api:8080
+}
+
+# Interface web (porta 8444 no host)
+{$ORION_SITE_ADDRESS}:8444 {
+	import orion_headers
+	reverse_proxy web:8080
+}
