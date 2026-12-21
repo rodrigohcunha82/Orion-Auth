@@ -39,7 +39,7 @@ android {
         main.java.srcDirs += 'src/main/kotlin'
         fdroid.java.srcDirs += 'src/noPlay/kotlin'
         orion.java.srcDirs += 'src/noPlay/kotlin'
-        orionlab.java.srcDirs += ['src/noPlay/kotlin', 'src/orion/kotlin']
+        orionlab.java.srcDirs += ['src/noPlay/kotlin', 'src/orion/kotlin', 'src/orionlab/kotlin']
         independent.java.srcDirs += 'src/play/kotlin'
         playstore.java.srcDirs += 'src/play/kotlin'
     }
@@ -99,7 +99,7 @@ android {
         orionlab {
             dimension "default"
             applicationId "br.com.orion.auth.lab"
-            manifestPlaceholders = [applicationName: "io.ente.auth.OrionApplication"]
+            manifestPlaceholders = [applicationName: "io.ente.auth.OrionLabApplication"]
             resValue "string", "orion_source_commit", (project.findProperty("orionCommit") ?: "unknown").toString()
         }
     }

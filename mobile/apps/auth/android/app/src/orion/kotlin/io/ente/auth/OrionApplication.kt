@@ -9,7 +9,7 @@ import android.view.WindowManager
  * Orion Auth: aplica FLAG_SECURE a todas as telas (bloqueia captura de tela,
  * gravacao e miniatura no seletor de apps). Os codigos TOTP sao sensiveis.
  */
-class OrionApplication : Application() {
+open class OrionApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
