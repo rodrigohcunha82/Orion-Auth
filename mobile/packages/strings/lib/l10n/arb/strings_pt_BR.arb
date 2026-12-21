@@ -670,7 +670,7 @@
       }
     }
   },
-  "confirmDeleteAccountAcrossApps": "Eu compreendo que isso excluirá todos os meus dados no Ente Fotos, Ente Auth e Ente Locker.",
+  "confirmDeleteAccountAcrossApps": "Eu compreendo que isso excluirá todos os meus dados no Ente Fotos, Orion Auth e Ente Locker.",
   "@confirmDeleteAccountAcrossApps": {
     "description": "Checkbox label for final account deletion confirmation"
   },
@@ -1227,7 +1227,7 @@
       }
     }
   },
-  "emailVerificationEnableWarning": "Para evitar ser bloqueado da sua conta, certifique-se de guardar uma cópia do seu e-mail 2FA fora do Ente Auth antes de ativar a verificação de e-mail.",
+  "emailVerificationEnableWarning": "Para evitar ser bloqueado da sua conta, certifique-se de guardar uma cópia do seu e-mail 2FA fora do Orion Auth antes de ativar a verificação de e-mail.",
   "emailVerificationToggle": "Verificação por e-mail",
   "emailYourLogs": "Enviar registros por e-mail",
   "@emailYourLogs": {
@@ -1261,7 +1261,7 @@
     "description": "Success message when endpoint is updated"
   },
   "ente": "Ente",
-  "enteAuth": "Ente Auth",
+  "enteAuth": "Orion Auth",
   "@enteAuth": {
     "description": "Product name"
   },
@@ -2324,7 +2324,7 @@
     "description": "The text displayed above folders/albums stored on device",
     "type": "text"
   },
-  "oneAccountAcrossEnteApps": "Você possui uma conta entre Ente Photos, Ente Auth e Ente Locker.",
+  "oneAccountAcrossEnteApps": "Você possui uma conta entre Ente Photos, Orion Auth e Ente Locker.",
   "@oneAccountAcrossEnteApps": {
     "description": "Explains that account deletion affects all Ente apps"
   },

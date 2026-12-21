@@ -1,5 +1,6 @@
 import "dart:convert";
 
+import "package:ente_auth/orion/orion_config.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -22,7 +23,8 @@ class AuthThemePreferences {
       return migratedThemeMode;
     }
 
-    return ThemeMode.system;
+    // ORION PATCH: dark by default.
+    return isOrionFlavor ? ThemeMode.dark : ThemeMode.system;
   }
 
   static Future<void> setThemeMode(ThemeMode themeMode) =>

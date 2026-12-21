@@ -10,6 +10,7 @@ import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/core/constants.dart';
 import 'package:ente_auth/ente_theme_data.dart';
 import 'package:ente_auth/locale.dart';
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/services/auth_theme_preferences.dart';
 import 'package:ente_auth/services/authenticator_service.dart';
 import 'package:ente_auth/services/autofill_service.dart';
@@ -211,7 +212,7 @@ Future _runWithLogs(Function() function, {String prefix = ""}) async {
       body: function,
       logDirPath: dir,
       maxLogFiles: 5,
-      sentryDsn: sentryDSN,
+      sentryDsn: orionTelemetryDisabled ? null : sentryDSN, // ORION PATCH
       enableInDebugMode: true,
       prefix: prefix,
     ),

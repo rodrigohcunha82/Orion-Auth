@@ -26,6 +26,19 @@ class Network {
     final version = packageInfo.version;
     String packageName = packageInfo.packageName;
 
+    // ORION PATCH: the Orion Auth flavor (br.com.orion.auth) must keep
+    // identifying itself as the upstream Auth client, otherwise Museum
+    // resolves the app as Photos and rejects authenticator requests.
+    if (packageName.startsWith('br.com.orion.')) {
+      if (configuration.isEnteProduction()) {
+        throw Exception(
+          'Orion Auth build without a private endpoint. Rebuild with '
+          '--dart-define=endpoint=<URL do servidor privado>.',
+        );
+      }
+      packageName = configuration.appIdentity.clientPackageName;
+    }
+
     // Linux reports ente_auth; Windows reports Ente Auth.
     if (Platform.isWindows || Platform.isLinux) {
       if (packageName == 'ente_auth' || packageName == 'Ente Auth') {

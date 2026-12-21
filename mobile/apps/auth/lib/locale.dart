@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // Enable languages once at least 90% of this app's strings are translated.
@@ -56,6 +57,10 @@ Locale localResolutionCallBack(
       return locale;
     }
   }
+  // ORION PATCH: pt-BR is the default language of Orion Auth.
+  if (isOrionFlavor) {
+    return const Locale('pt', 'BR');
+  }
   return autoDetectedLocale ?? const Locale('en');
 }
 
@@ -80,9 +85,9 @@ Future<Locale?> getLocale({bool noFallback = false}) async {
     return autoDetectedLocale!;
   }
   if (noFallback) {
-    return null;
+    return isOrionFlavor ? const Locale('pt', 'BR') : null; // ORION PATCH
   }
-  return const Locale('en');
+  return isOrionFlavor ? const Locale('pt', 'BR') : const Locale('en');
 }
 
 Future<void> setLocale(Locale locale) async {
