@@ -1,0 +1,69 @@
+# Exceções do OSV para o workspace Rust, com data de revisão.
+# Só entram avisos já triados; qualquer aviso novo continua reprovando a CI.
+# Triagem de 2026-12-22 (cargo tree do APK: ente-auth-frb, Android arm64).
+# Detalhes em docs/SECURITY.md.
+
+[[IgnoredVulns]]
+id = "GHSA-qwgh-2vcv-g2f7"
+ignoreUntil = 2027-03-31
+reason = "block-buffer 0.12.0, médio, ENTRA no APK (aes-gcm/chacha20). Exige um panic capturado e o buffer reutilizado; risco baixo. Atualizar quando revisarmos a criptografia."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0374"
+ignoreUntil = 2027-03-31
+reason = "basic-toml: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-03-31
+reason = "chrono: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0388"
+ignoreUntil = 2027-03-31
+reason = "derivative: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2021-0153"
+ignoreUntil = 2027-03-31
+reason = "encoding: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0221"
+ignoreUntil = 2027-03-31
+reason = "event-listener: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2027-03-31
+reason = "paste: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0441"
+ignoreUntil = 2027-03-31
+reason = "pin-utils: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0192"
+ignoreUntil = 2027-03-31
+reason = "ttf-parser: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0449"
+ignoreUntil = 2027-03-31
+reason = "unsafe-libyaml: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+ignoreUntil = 2027-03-31
+reason = "zbus_names: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+ignoreUntil = 2027-03-31
+reason = "zvariant: não entra no APK do Orion Auth."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+ignoreUntil = 2027-03-31
+reason = "zvariant_derive: não entra no APK do Orion Auth."
