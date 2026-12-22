@@ -40,7 +40,7 @@ Varredura com `osv-scanner` (1055 pacotes) em 2026-12-21: **16 ocorrências, 0 a
 | event-listener 5.4.1 (RUSTSEC-2026-0221) | `!Send` pode cruzar threads via `StackSlot` | baixa | Não nos alvos acima. |
 
 Limitações: `bindings/frb/auth` não listou nenhum dos pacotes; o app Flutter/Android do Orion pode usar outros crates Rust além dos verificados. A varredura consultou a API pública do osv.dev (consulta de análise, não faz parte da stack). Nenhuma atualização de dependência foi feita neste PR.
-**Exceções registradas em 2026-12-22** (`rust/osv-scanner.toml`, revisar até 2027-03-31): os 13 identificadores acima. Conferido de novo que, dos pacotes afetados, só `block-buffer 0.12.0` entra no APK.
+**Exceções registradas em 2026-12-22** (`rust/osv-scanner.toml`, revisar até 2027-03-31): 12 identificadores de pacotes que não entram no APK. O único que entrava, `block-buffer 0.12.0`, foi atualizado para 0.12.3 e não precisa de exceção.
 <!-- END rust-advisories -->
 
 
