@@ -10,6 +10,8 @@ import 'package:ente_auth/app/view/app.dart';
 import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/events/trigger_logout_event.dart';
 import 'package:ente_auth/locale.dart';
+import 'package:ente_auth/orion/access_page.dart';
+import 'package:ente_auth/orion/access_store.dart';
 import 'package:ente_auth/ui/account/logout_dialog.dart';
 import 'package:ente_auth/ui/components/dialog_widget.dart';
 import 'package:ente_auth/ui/home/widgets/rounded_action_buttons.dart';
@@ -201,6 +203,21 @@ class _OnboardingPageState extends State<OnboardingPage> {
                           decorationColor: Colors.white,
                         ),
                       ),
+                    ),
+                    // ORION: quem saiu da conta ainda alcanca o codigo de acesso.
+                    FutureBuilder(
+                      future: OrionAccessStore().read(),
+                      builder: (context, snapshot) => snapshot.data == null
+                          ? const SizedBox.shrink()
+                          : TextButton(
+                              onPressed: () => openOrionAccess(context),
+                              child: Text(
+                                'Acesso Orion',
+                                style: TextStyles.bodyBold.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
                     ),
                     const SizedBox(height: 16),
                     const DeveloperSettingsWidget(),
