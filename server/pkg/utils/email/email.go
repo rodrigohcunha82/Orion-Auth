@@ -32,6 +32,9 @@ func NormalizeEmail(email string) string {
 }
 
 // https://datatracker.ietf.org/doc/html/rfc5322#section-2.1.1
+// orionSMTPHostname identifica o Orion Auth no EHLO e no Message-ID.
+const orionSMTPHostname = "autentykator.mexcloud.com.br"
+
 const base64LineLength = 900 // standard MIME line length for base64 content
 
 func sanitizeHeaderValue(s string) string {
@@ -147,6 +150,7 @@ func sendViaSMTP(toEmails []string, fromName string, fromEmail string, subject s
 		"From: " + (&mail.Address{Name: fromName, Address: fromEmail}).String() + "\n" +
 		"To: " + emailAddresses.String() + "\n" +
 		"Subject: " + cleanSubject + "\n" +
+		"Message-ID: <" + rand.Text() + "@" + orionSMTPHostname + ">\n" +
 		"MIME-Version: 1.0\n" +
 		"Content-Type: multipart/related; boundary=" + boundary + "\n\n" +
 		"--" + boundary + "\n"
@@ -177,6 +181,8 @@ func sendViaSMTP(toEmails []string, fromName string, fromEmail string, subject s
 		}
 		emailMessage += "--" + boundary + "--"
 	}
+
+	emailMessage = strings.ReplaceAll(strings.ReplaceAll(emailMessage, "\r\n", "\n"), "\n", "\r\n") + "\r\n"
 
 	for _, toEmail := range toEmails {
 		err := sendMailWithEncryption(smtpServer, smtpPort, auth, fromEmail, []string{toEmail}, []byte(emailMessage), smtpEncryption)
@@ -215,6 +221,9 @@ func sendMailWithEncryption(host, port string, auth smtp.Auth, from string, to [
 		}
 		defer client.Close()
 
+		if err := client.Hello(orionSMTPHostname); err != nil {
+			return stacktrace.Propagate(err, "SMTP EHLO failed")
+		}
 		return sendWithClient(client, auth, from, to, msg)
 
 	case "none":
@@ -227,10 +236,33 @@ func sendMailWithEncryption(host, port string, auth smtp.Auth, from string, to [
 		}
 		defer client.Close()
 
+		if err := client.Hello(orionSMTPHostname); err != nil {
+			return stacktrace.Propagate(err, "SMTP EHLO failed")
+		}
 		return sendWithClient(client, nil, from, to, msg)
 
 	default:
-		return smtp.SendMail(addr, auth, from, to, msg)
+		// Padrão: STARTTLS obrigatório, com certificado validado.
+		conn, err := net.DialTimeout("tcp", addr, 30*time.Second)
+		if err != nil {
+			return stacktrace.Propagate(err, "failed to connect SMTP")
+		}
+		defer conn.Close()
+		if err = conn.SetDeadline(time.Now().Add(90 * time.Second)); err != nil {
+			return stacktrace.Propagate(err, "failed to set SMTP deadline")
+		}
+		client, err := smtp.NewClient(conn, host)
+		if err != nil {
+			return stacktrace.Propagate(err, "failed to create SMTP client")
+		}
+		defer client.Close()
+		if err = client.Hello(orionSMTPHostname); err != nil {
+			return stacktrace.Propagate(err, "SMTP EHLO failed")
+		}
+		if err = client.StartTLS(&tls.Config{ServerName: host, MinVersion: tls.VersionTLS12}); err != nil {
+			return stacktrace.Propagate(err, "SMTP STARTTLS required")
+		}
+		return sendWithClient(client, auth, from, to, msg)
 	}
 }
 
