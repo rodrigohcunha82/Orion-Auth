@@ -150,7 +150,10 @@ const Page: React.FC = () => {
                 }
                 saveIsFirstLogin();
                 if (keyAttributes) {
+                    // ORION: preserva a chave derivada da senha já digitada.
+                    const kek = sessionStorage.getItem("keyEncryptionKey");
                     clearSessionStorage();
+                    if (kek) sessionStorage.setItem("keyEncryptionKey", kek);
                     void router.push(unstashRedirect() ?? "/credentials");
                 } else {
                     void router.push(unstashRedirect() ?? "/generate");

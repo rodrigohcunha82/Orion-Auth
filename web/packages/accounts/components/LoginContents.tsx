@@ -51,7 +51,9 @@ export const LoginContents: React.FC<LoginContentsProps> = ({
     const loginUser = useCallback(
         async (email: string) => {
             const srpAttributes = await getSRPAttributes(email);
-            if (!srpAttributes || srpAttributes.isEmailMFAEnabled) {
+            // ORION: senha primeiro, mesmo com a verificação por e-mail
+            // ligada; o código é enviado depois de a senha ser conferida.
+            if (!srpAttributes) {
                 await sendOTT(email, "login");
                 replaceSavedLocalUser({ email });
                 void router.push("/verify");

@@ -178,19 +178,6 @@ func (c *UserController) CreateSrpSession(context *gin.Context, req ente.CreateS
 		}
 		return nil, stacktrace.Propagate(err, "failed to get srp auth entity")
 	}
-	isEmailMFAEnabled, err := c.UserAuthRepo.IsEmailMFAEnabled(context, srpAuthEntity.UserID)
-	if err != nil {
-		return nil, stacktrace.Propagate(err, "")
-	}
-
-	if *isEmailMFAEnabled {
-		return nil, stacktrace.Propagate(&ente.ApiError{
-			Code:           "EMAIL_MFA_ENABLED",
-			Message:        "Email MFA is enabled",
-			HttpStatusCode: http.StatusConflict,
-		}, "email mfa is enabled")
-	}
-
 	srpBBase64, sessionID, err := c.createAndInsertSRPSession(context, req.SRPUserID, srpAuthEntity.Verifier, req.SRPA)
 	if err != nil {
 		return nil, stacktrace.Propagate(err, "")
@@ -219,6 +206,11 @@ func (c *UserController) VerifySRPSession(context *gin.Context, req ente.VerifyS
 		return nil, err
 	}
 	if *user.IsEmailMFAEnabled {
+		// ORION: senha primeiro. A prova da senha foi conferida; envia o código
+		// e não emite sessão. O cliente conclui em /users/verify-email.
+		if err := c.SendEmailOTT(context, user.Email, ente.LoginOTTPurpose, false); err != nil {
+			return nil, stacktrace.Propagate(err, "failed to send login code")
+		}
 		return nil, stacktrace.Propagate(&ente.ApiError{
 			Code:           "EMAIL_MFA_ENABLED",
 			Message:        "Email MFA is enabled",

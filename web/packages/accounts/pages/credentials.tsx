@@ -239,6 +239,19 @@ const Page: React.FC = () => {
     const getKeyAttributes: VerifyMasterPasswordFormProps["getKeyAttributes"] =
         useCallback(
             async (srpAttributes: SRPAttributes, kek: string) => {
+                // ORION: com a verificação por e-mail ligada, o servidor
+                // confere a senha, envia o código e responde com este erro.
+                let response;
+                try {
+                    response = await verifySRP(srpAttributes, kek);
+                } catch (e) {
+                    if (!(e instanceof Error && e.message.includes("EMAIL_MFA_ENABLED")))
+                        throw e;
+                    await stashKeyEncryptionKeyInSessionStore(kek);
+                    void router.push("/verify");
+                    return "redirecting-second-factor";
+                }
+
                 const {
                     id,
                     keyAttributes,
@@ -250,7 +263,7 @@ const Page: React.FC = () => {
                     accountsUrl,
                 } =
                     await userVerificationResultAfterResolvingSecondFactorChoice(
-                        await verifySRP(srpAttributes, kek),
+                        response,
                     );
 
                 saveIsFirstLogin();

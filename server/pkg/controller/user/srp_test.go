@@ -24,7 +24,10 @@ func TestVerifySRPSessionRejectsAnotherAccountAndEnabledEmailMFA(t *testing.T) {
 	testutil.ResetTables(t, db)
 	t.Cleanup(func() { testutil.ResetTables(t, db) })
 	controller := &UserController{
-		UserAuthRepo: &repo.UserAuthRepository{DB: db},
+		HashingKey:     testutil.HashingKey(),
+		OTTSendLimiter: NewOTTSendLimiter(),
+		HardCodedOTT:   HardCodedOTT{Emails: []HardCodedOTTEmail{{Email: "srp-owner@example.com", Value: "654321"}}},
+		UserAuthRepo:   &repo.UserAuthRepository{DB: db},
 		UserRepo: &repo.UserRepository{
 			DB: db, SecretEncryptionKey: testutil.SecretEncryptionKey(), HashingKey: testutil.HashingKey(),
 			PasskeysRepository: &passkey.Repository{DB: db},
@@ -53,13 +56,6 @@ func TestVerifySRPSessionRejectsAnotherAccountAndEnabledEmailMFA(t *testing.T) {
 	targetClient := srp.NewClient(params, []byte("target-salt"), targetSRPID[:], []byte("target-password"), secret)
 	require.NoError(t, controller.UserAuthRepo.InsertSRPAuth(ctx, targetID, targetSRPID, convertBytesToString(targetVerifier), "target-salt"))
 	require.NoError(t, controller.UserAuthRepo.UpdateEmailMFA(ctx, targetID, true))
-
-	_, err := controller.CreateSrpSession(ctx, ente.CreateSRPSessionRequest{
-		SRPUserID: targetSRPID, SRPA: convertBytesToString(targetClient.ComputeA()),
-	})
-	var apiError *ente.ApiError
-	require.ErrorAs(t, err, &apiError)
-	require.Equal(t, ente.ErrorCode("EMAIL_MFA_ENABLED"), apiError.Code)
 
 	session, err := controller.CreateSrpSession(ctx, ente.CreateSRPSessionRequest{
 		SRPUserID: ownerSRPID, SRPA: convertBytesToString(ownerClient.ComputeA()),
@@ -115,10 +111,12 @@ func TestVerifySRPSessionRejectsAnotherAccountAndEnabledEmailMFA(t *testing.T) {
 	b, err = convertStringToBytes(session.SRPB)
 	require.NoError(t, err)
 	ownerClient.SetB(b)
+	require.NoError(t, controller.UserRepo.SetKeyAttributes(ownerID, sendOTTTestKeyAttributes()))
 	require.NoError(t, controller.UserAuthRepo.UpdateEmailMFA(ctx, ownerID, true))
 	response, err = controller.VerifySRPSession(ctx, ente.VerifySRPSessionRequest{
 		SessionID: session.SessionID, SRPUserID: ownerSRPID, SRPM1: convertBytesToString(ownerClient.ComputeM1()),
 	})
+	var apiError *ente.ApiError
 	require.ErrorAs(t, err, &apiError)
 	require.Equal(t, ente.ErrorCode("EMAIL_MFA_ENABLED"), apiError.Code)
 	require.Nil(t, response)
