@@ -1,6 +1,13 @@
 {
   "icons": [
     {
+      "title": "Orion Auth",
+      "slug": "orion_auth",
+      "altNames": [
+        "Orion"
+      ]
+    },
+    {
       "title": "1984 Hosting",
       "slug": "1984",
       "hex": "000000"

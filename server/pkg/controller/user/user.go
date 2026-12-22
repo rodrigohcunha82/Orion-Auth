@@ -102,7 +102,7 @@ const (
 	CryptoPwhashMemLimitInteractive = 67108864
 	CryptoPwhashOpsLimitInteractive = 2
 
-	TOTPIssuerORG = "ente"
+	TOTPIssuerORG = "Orion Auth"
 
 	MaxSourceLength = 255
 
