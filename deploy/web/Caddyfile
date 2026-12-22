@@ -19,13 +19,15 @@
 		Permissions-Policy "camera=(self), microphone=(), geolocation=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy same-origin
 		Cross-Origin-Resource-Policy same-origin
-		Cache-Control "no-store"
 		-Server
 	}
+	# Separados do bloco acima: o "-Server" o torna tardio e ele sobrescreveria.
 	@static path /_next/static/*
 	header @static Cache-Control "public, max-age=31536000, immutable"
 	# Catálogo de ícones (igual para todos): o navegador guarda e só revalida.
 	header /icons.json Cache-Control "no-cache"
+	@private not path /_next/static/* /icons.json
+	header @private Cache-Control "no-store"
 
 	respond /healthz 200
 }
