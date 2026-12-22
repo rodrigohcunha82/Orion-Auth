@@ -4,20 +4,26 @@ import i18n from "i18next";
 import ptBR from "./pt-BR.json";
 
 /**
- * Orion Auth overlay: dark-only theme with the Orion accent, and pt-BR
- * strings that upstream has not translated (or that mention Ente).
- * Upstream code and locale files stay untouched.
+ * Orion Auth overlay: paleta própria (temas claro e escuro), Inter como fonte e
+ * textos em pt-BR que o projeto original não traduz (ou que citam o Ente).
  */
-
-const accent = { main: "#5B8CFF", dark: "#3F6FE6", light: "#7CA3FF" };
-
 export const orionTheme = createTheme(authTheme, {
-    defaultColorScheme: "dark",
+    typography: { fontFamily: "'Inter Variable', system-ui, sans-serif" },
     colorSchemes: {
         dark: {
             palette: {
-                accent: { ...accent, contrastText: "#0B1020" },
-                background: { default: "#0B1020", paper: "#121A33" },
+                accent: { main: "#5988FF", dark: "#7CA0FF", light: "#7CA0FF", contrastText: "#0B1220" },
+                background: { default: "#0B1220", paper: "#162338" },
+                text: { primary: "#F1F5F9", secondary: "#91A4C3" },
+                divider: "#293C58",
+            },
+        },
+        light: {
+            palette: {
+                accent: { main: "#2F5FD0", dark: "#244CAB", light: "#5988FF", contrastText: "#FFFFFF" },
+                background: { default: "#F4F7FB", paper: "#FFFFFF" },
+                text: { primary: "#0B1220", secondary: "#52627F" },
+                divider: "#D5DEEC",
             },
         },
     },

@@ -5,9 +5,10 @@ import {
 } from "@/services/extension";
 import { authLogout } from "@/services/logout";
 import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/outfit";
 import { Button, CssBaseline, Stack } from "@mui/material";
-import { ThemeProvider, useColorScheme } from "@mui/material/styles";
+import { ThemeProvider } from "@mui/material/styles";
 import { AuthPageProvider } from "ente-accounts/components/auth/AuthPageProvider";
 import { savedLocalUser } from "ente-accounts/services/accounts-db";
 import { isExtension, staticAppTitle } from "ente-base/app";
@@ -32,15 +33,6 @@ import { t } from "i18next";
 import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-
-// ORION PATCH: dark theme is mandatory.
-const ForceDark: React.FC = () => {
-    const { mode, setMode } = useColorScheme();
-    useEffect(() => {
-        if (mode !== "dark") setMode("dark");
-    }, [mode, setMode]);
-    return null;
-};
 
 const App: React.FC<AppProps> = ({ Component, pageProps }) => {
     useSetupLogs();
@@ -109,8 +101,7 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
     const title = isI18nReady ? t("title_auth") : staticAppTitle;
 
     return (
-        <ThemeProvider theme={orionTheme} defaultMode="dark">
-            <ForceDark />
+        <ThemeProvider theme={orionTheme} defaultMode="system">
             <CustomHead title={title} />
             <CssBaseline enableColorScheme />
             <AttributedMiniDialog {...miniDialogProps} appearance="centered" />

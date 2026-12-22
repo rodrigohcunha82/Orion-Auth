@@ -67,6 +67,7 @@ export const authCodesFromEntities = ({
 interface AuthenticatorEntity {
     id: string;
     data: unknown;
+    updatedAt?: number;
 }
 
 const RemoteAuthenticatorEntityChange = z.object({
@@ -89,7 +90,7 @@ interface AuthenticatorEntityDiffResult {
     timeOffset: number | undefined;
 }
 
-const authenticatorEntityDiff = async (
+export const authenticatorEntityDiff = async (
     authenticatorKey: string,
 ): Promise<AuthenticatorEntityDiffResult> => {
     const decrypt = (encryptedData: string, decryptionHeader: string) =>
@@ -100,7 +101,7 @@ const authenticatorEntityDiff = async (
 
     const encryptedEntities = new Map<
         string,
-        { id: string; encryptedData: string; header: string }
+        { id: string; encryptedData: string; header: string; updatedAt: number }
     >();
     let sinceTime = 0;
 
@@ -137,6 +138,7 @@ const authenticatorEntityDiff = async (
                     id: change.id,
                     encryptedData: change.encryptedData!,
                     header: change.header!,
+                    updatedAt: change.updatedAt,
                 });
             }
         }
@@ -144,8 +146,9 @@ const authenticatorEntityDiff = async (
 
     const entities = await Promise.all(
         [...encryptedEntities.values()].map(
-            async ({ id, encryptedData, header }) => ({
+            async ({ id, encryptedData, header, updatedAt }) => ({
                 id,
+                updatedAt,
                 data: await decrypt(encryptedData, header),
             }),
         ),

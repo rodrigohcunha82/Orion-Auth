@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/AuthShell";
 import { CodeCard } from "@/components/CodeCard";
 import { EmptyState } from "@/components/EmptyState";
 import { GetAppPrompt } from "@/components/GetAppPrompt";
+import { Dashboard } from "@/orion/Dashboard";
 import { masterKeyFromSession } from "@/services/account-keys";
 import type { Code } from "@/services/code";
 import {
@@ -36,7 +37,11 @@ const ExtensionUnlock = dynamic(() => import("@/components/ExtensionUnlock"), {
     loading: () => <LoadingIndicator />,
 });
 
-const Page: React.FC = () => {
+// ORION PATCH: the web app uses the Orion dashboard; the original page remains
+// for the browser extension.
+const Page: React.FC = () => (isExtension ? <ExtensionPage /> : <Dashboard />);
+
+const ExtensionPage: React.FC = () => {
     const { logout, showMiniDialog, onGenericError } = useBaseContext();
 
     const router = useRouter();

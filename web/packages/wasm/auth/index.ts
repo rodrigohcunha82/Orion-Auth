@@ -30,6 +30,18 @@ export const decryptMetadataJSON = async (
     return JSON.parse(new TextDecoder().decode(plaintext));
 };
 
+// ORION PATCH: write operations, using the same primitives as the mobile app.
+export const generateKey = async () => (await wasm()).cryptoGenerateKey();
+
+export const encryptBox = async (dataB64: string, keyB64: string) =>
+    (await wasm()).cryptoEncryptBox(dataB64, keyB64);
+
+export const encryptMetadataJSON = async (value: unknown, keyB64: string) =>
+    (await wasm()).cryptoEncryptBlob(
+        new TextEncoder().encode(JSON.stringify(value)),
+        keyB64,
+    );
+
 export const decryptMetadataJSONBytes = async (
     blob: { encryptedData: Uint8Array; decryptionHeader: Uint8Array },
     key: Uint8Array,

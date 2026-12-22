@@ -50,9 +50,8 @@ export const AutoLock: React.FC = () => {
             // window.name survives the logout's location.replace and holds
             // no secret (only a marker).
             window.name = lockedFlagKey;
-            void Promise.resolve(logout()).finally(() => {
-                setMessage("locked");
-            });
+            logout();
+            setMessage("locked");
         } else if (state === "warning") {
             setSecondsLeft(
                 Math.max(
