@@ -9,6 +9,9 @@
 | SMTP | Correção homologada no MEXFS02 (Message-ID, EHLO, CRLF, STARTTLS obrigatório) agora no repositório |
 | Servidor | Removidos os envios de marketing e a exclusão automática de contas inativas |
 | Web | Cadastro (câmera, imagem, chave), edição, lixeira, ordenações, visualizações, backup criptografado, `/restore`, sessões ([WEB.md](WEB.md)) |
+| Ícones | Mesmo catálogo de serviços na Web e no Android, sem consultar serviços externos |
+| Segurança da conta | Verificação por e-mail, 2FA (TOTP) e chave de recuperação nas configurações da Web; senha conferida antes do código por e-mail |
+| Acesso Orion | Área do app para o TOTP da própria conta, fora da lista de códigos, só no aparelho |
 | Android | Arte e cores Orion, contador circular com segundos, atalho de câmera, imagem própria como ícone, limpeza da área de transferência em segundo plano |
 
 ## Homologação local
@@ -32,26 +35,59 @@ D:\LAB\tools\android-sdk\platform-tools\adb.exe reverse tcp:8443 tcp:8443
 
 O APK LAB confia na CA local (`lab\pki\homolog-ca.crt`) somente na variante `br.com.orion.auth.lab`. Nada disso usa DNS, VPN ou o servidor de produção.
 
-## Implantação (NÃO realizada; exige autorização)
+## Segurança da conta
 
-Atenção: em relação à revisão em produção (`0ff1d2c`), este ramo traz as migrações de banco **177, 178 e 179**, aplicadas automaticamente quando a API inicia. Um binário antigo não sobe sobre o banco já migrado.
+As camadas são opcionais, ligadas em **Configurações → Segurança** na Web. Desativar uma delas ou ver a chave de recuperação exige a senha.
 
-1. Fazer backup e verificá-lo (`deploy/scripts/backup.sh`, `verify-backup.sh`). Guardar uma cópia fora do servidor.
-2. Anotar as imagens atuais (`MUSEUM_IMAGE` no `.env`; hoje `orion-auth-api:0ff1d2c-smtp1`).
-3. Construir as imagens a partir do commit aprovado: `docker build -t orion-auth-api:1.1.0 server` e `docker build -t orion-auth-web:1.1.0 -f deploy/web/Dockerfile .`
-4. Ajustar `MUSEUM_IMAGE` e `ORION_WEB_IMAGE` no `.env` e subir com os dois arquivos Compose (`compose.yaml` e `compose.web.yaml`).
-5. Conferir `/ping`, cadastro, login, e-mail recebido no Gmail e no Microsoft 365 (cabeçalhos SPF, DKIM e DMARC).
+Entrada na Web com tudo ligado: e-mail e senha, código por e-mail, código TOTP, cofre. O servidor confere a prova SRP da senha e só então envia o código; nenhuma sessão é emitida nessa etapa.
+
+**Acesso Orion** (Android, em Opções → Segurança): guarda o TOTP da conta no armazenamento seguro do aparelho. Abre somente depois do desbloqueio do Android (digital ou PIN), não sincroniza, não entra no backup exportado e permanece após sair da conta. Sem o aparelho, use a chave de recuperação.
+
+O bloqueio do app usa o desbloqueio do Android. O rosto só é aceito quando o aparelho o oferece aos apps como biometria segura.
+
+## Implantação
+
+Implantado em 22/12/2026, com autorização a cada etapa. Ramo ainda não mesclado.
+
+| Versão | Conteúdo | Banco |
+|---|---|---|
+| 1.1.0 (API e Web) | Base da 1.1 | Migrações 177, 178 e 179 |
+| 1.1.1 (Web) | Opções de segurança | Sem mudança |
+| 1.1.2 (API e Web) | Senha antes do código por e-mail | Sem mudança |
+
+O cadastro de contas novas está desativado no servidor. Antes de cada troca da API foi feita cópia do banco; só a primeira teve a restauração testada.
+
+Imagens, a partir do commit aprovado:
+
+```
+docker build --build-arg GIT_COMMIT=<commit> -t orion-auth-api:<versão> server
+docker build -t orion-auth-web:<versão> -f deploy/web/Dockerfile .
+```
+
+Android: `scripts\orion\build-android.ps1 -Mode build` (ver [ANDROID-BUILD.md](ANDROID-BUILD.md)). O APK de produção é `br.com.orion.auth` 1.1.0, versionCode 5.
 
 ## Reversão
 
-1. Parar a API e a Web.
-2. Restaurar o backup feito antes da implantação (`deploy/scripts/restore.sh`); isso desfaz as migrações.
-3. Voltar `MUSEUM_IMAGE` e `ORION_WEB_IMAGE` aos valores anteriores e subir.
+- **Para uma versão 1.1 anterior:** voltar as tags das imagens e subir API e Web. O banco não muda.
+- **Para antes da 1.1:** parar API e Web, restaurar o banco copiado antes da 1.1.0 e voltar as imagens anteriores. Um binário antigo não sobe sobre o banco migrado, e dados criados depois da cópia se perdem.
 
-Dados criados depois da implantação se perdem na restauração.
+## Testes
+
+- `node deploy/homolog/e2e.mjs`: 45 verificações em navegador real, incluindo as três camadas.
+- Android: análise e 288 testes (`build-android.ps1 -Mode test`), antes de um ajuste na ordem de dois imports.
+- Servidor: pacotes `pkg/controller/user`, `pkg/repo` e `pkg/api` passam nos testes de login, SRP e 2FA. `TestProcessInactiveUsersWarn2mIntegration` falha também sem as mudanças de entrada. A bateria completa não foi concluída: parte dela depende de armazenamento de arquivos que o ambiente de teste não tinha.
+
+## Pendências
+
+- Cópia de backup fora do servidor, criptografada, com restauração testada.
+- Análise de vulnerabilidades das dependências de Android, Go e Rust (a da Web está em [WEB.md](WEB.md)).
+- Revalidar SPF, DKIM e DMARC na entrega para Gmail e Microsoft 365.
+- Trocar o fundo da tela de entrada da Web, que ainda é o do projeto original.
 
 ## Limitações conhecidas
 
+- A ordem antiga (código antes da senha) continua aceita para o app atual; quem conhece apenas o e-mail ainda consegue provocar o envio de códigos.
+- Para contas com verificação por e-mail, a senha agora pode ser testada antes do código, limitada a 10 tentativas não concluídas por hora.
 - A API aceita sempre a última gravação; o aviso de conflito é feito pela Web antes de gravar.
 - A imagem própria como ícone só aparece em clientes Orion 1.1; em outros, o item mostra o ícone padrão.
 - A limpeza da área de transferência usa alarme do Android e pode atrasar alguns segundos. Em segundo plano o Android não permite ler o conteúdo, então ele é apagado mesmo que outro texto tenha sido copiado depois.
