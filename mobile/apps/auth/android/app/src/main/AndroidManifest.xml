@@ -110,6 +110,8 @@
 
         <meta-data android:name="io.sentry.dsn"
                    android:value="https://ed4ddd6309b847ba8849935e26e9b648@sentry.ente.io/9"/>
+        <receiver android:name="io.ente.auth.ClipboardClearReceiver"
+            android:exported="false" />
     </application>
 
     <uses-permission android:name="android.permission.INTERNET"/>

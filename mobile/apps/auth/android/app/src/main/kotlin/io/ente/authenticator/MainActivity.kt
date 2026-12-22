@@ -7,5 +7,6 @@ class MainActivity : FlutterFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         WatchBridge.register(this, flutterEngine)
+        ClipboardClearReceiver.register(this, flutterEngine)
     }
 }

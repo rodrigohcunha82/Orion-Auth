@@ -164,6 +164,10 @@ flutter:
     - assets/svg/
 
   fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: fonts/JetBrainsMono-Bold.ttf
+          weight: 700
     - family: Inter
       fonts:
         - asset: fonts/Inter-Regular.ttf

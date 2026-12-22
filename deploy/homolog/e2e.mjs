@@ -1,5 +1,6 @@
 // Homologação automatizada da Web 1.1, só com dados fictícios, num navegador real (Edge).
-// Uso: node deploy/homolog/e2e.mjs  (dependências em lab/tests-node, ver README)
+// Uso: node deploy/homolog/e2e.mjs
+// Dependências, uma vez, em lab/tests-node: npm install playwright-core libsodium-wrappers-sumo@0.7.15 qrcode
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";

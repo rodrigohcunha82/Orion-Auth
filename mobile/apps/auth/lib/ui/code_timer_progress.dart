@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_components/ente_components.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,6 +70,46 @@ class _CodeTimerProgressState extends State<CodeTimerProgress> {
   @override
   Widget build(BuildContext context) {
     final colors = context.componentColors;
+    if (isOrionFlavor) {
+      // ORION PATCH: contador circular com os segundos restantes.
+      final size = widget.isCompactMode ? 34.0 : 44.0;
+      return ValueListenableBuilder<double>(
+        valueListenable: _progress,
+        builder: (context, progress, _) {
+          final seconds = (progress * widget.period).ceil();
+          final color = seconds <= 5 ? colors.caution : colors.accentTeal;
+          return Semantics(
+            label: '$seconds segundos restantes',
+            child: SizedBox.square(
+              dimension: size,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  SizedBox.square(
+                    dimension: size,
+                    child: CircularProgressIndicator(
+                      value: progress,
+                      strokeWidth: 3.5,
+                      color: color,
+                      backgroundColor: colors.strokeFaint,
+                    ),
+                  ),
+                  ExcludeSemantics(
+                    child: Text(
+                      '$seconds',
+                      style: TextStyles.bodyBold.copyWith(
+                        fontSize: widget.isCompactMode ? 11 : 14,
+                        color: colors.textBase,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
     return SizedBox(
       height: widget.isCompactMode ? 3.0 : 5.0,
       width: double.infinity,

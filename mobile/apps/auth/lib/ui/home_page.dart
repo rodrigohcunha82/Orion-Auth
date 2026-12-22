@@ -14,6 +14,7 @@ import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/models/watch/state.dart';
 import 'package:ente_auth/onboarding/view/common/tag_chip.dart';
 import 'package:ente_auth/onboarding/view/setup_enter_secret_key_page.dart';
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/services/authenticator_service.dart';
 import 'package:ente_auth/services/local_backup_service.dart';
 import 'package:ente_auth/services/preference_service.dart';
@@ -2415,7 +2416,29 @@ class _HomePageState extends State<HomePage> with RouteAware {
               child: const Icon(Icons.add, size: 28),
             ),
           );
-    return Padding(padding: padding, child: button);
+    if (!isOrionFlavor || PlatformDetector.isDesktop()) {
+      return Padding(padding: padding, child: button);
+    }
+    // ORION PATCH: atalho direto para ler o QR Code com a câmera.
+    return Padding(
+      padding: padding,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.small(
+            heroTag: 'orion_scan',
+            tooltip: context.strings.scanAQrCode,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.specialWhite,
+            onPressed: _redirectToScannerPage,
+            child: const Icon(Icons.qr_code_scanner),
+          ),
+          const SizedBox(height: 12),
+          button,
+        ],
+      ),
+    );
   }
 
   Future<void> _showAddOptions() async {

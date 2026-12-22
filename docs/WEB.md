@@ -1,25 +1,21 @@
 # Orion Auth — Interface Web
 
-Interface web baseada em `web/apps/auth` (Ente Auth), com identidade Orion Auth, tema escuro, pt-BR e bloqueio por inatividade. A criptografia ponta a ponta do upstream (libsodium/wasm, `decryptBox`, `decryptMetadataJSON`) **não foi alterada**; nenhuma criptografia própria foi adicionada.
+Interface web baseada em `web/apps/auth` (Ente Auth) com a identidade Orion Auth, temas claro e escuro e pt-BR. Desde a versão 1.1 a Web **cadastra, edita, exclui, importa e exporta**. A cifragem usa apenas as primitivas já existentes em `rust/` (expostas em `web/packages/wasm/auth/index.ts`), no mesmo formato do aplicativo Android; nenhuma criptografia própria foi criada e nenhum segredo sai do navegador em texto claro.
 
-## Cobertura de recursos (honesta)
+## Recursos
 
-O web do Ente Auth upstream é um **visualizador somente leitura**. A camada wasm (`rust/`) expõe apenas descriptografia; não há API de criptografia para gravar.
-
-| Recurso | Status | Observação |
-|---|---|---|
-| Cadastro/login/2FA/recuperação de conta | Suportado | upstream |
-| Visualizar códigos TOTP | Suportado | descriptografados no navegador |
-| Pesquisar | Suportado | filtro por emissor/conta |
-| Copiar código | Suportado | |
-| Ordenação (fixados primeiro), lixeira oculta | Suportado | |
-| Tema escuro | Suportado (overlay) | forçado |
-| pt-BR | Suportado (overlay) | locale padrão via `NEXT_PUBLIC_ORION_DEFAULT_LOCALE` |
-| Bloqueio automático por inatividade | Suportado (novo) | ver abaixo |
-| Cadastrar / editar / excluir contas | **Não suportado** | usar o app Android |
-| Organizar (tags/pastas/fixar) | **Não suportado** (apenas exibição) | idem |
-| Importar / exportar | **Não suportado** | inexistente upstream; exigiria cripto de escrita no wasm (`rust/`). Se implementado no futuro: exportação cifrada e aviso de texto puro |
-| Sincronização Android↔Web | Formato compatível; **NÃO EXECUTADO** com cliente Android real | ver testes |
+| Recurso | Observação |
+|---|---|
+| Grade, lista e modo compacto | preferência guardada no navegador |
+| Ordem alfabética, manual e por categoria | a ordem manual é sincronizada (`position`) |
+| Cadastro por câmera, imagem de QR e chave manual | SHA1/SHA256/SHA512, dígitos e período; QR lido no navegador (jsQR) |
+| Edição, lixeira e exclusão definitiva | com confirmação |
+| Conflito entre dispositivos | antes de gravar uma edição, a Web confere `updatedAt` e pergunta antes de sobrescrever. A API em si continua aceitando a última gravação |
+| Indicador de sincronização | leitura real a cada 30 s e ao voltar para a aba |
+| Bloqueio manual, ocultar códigos, bloqueio por inatividade | |
+| Backup criptografado | formato de exportação v1 (Argon2id + XChaCha20-Poly1305), o mesmo do Android |
+| Restauração sem servidor | página `/restore`: abre o backup no navegador, sem login e sem API (a página precisa já estar carregada ou ser servida por um servidor web) |
+| Sessões ativas e senha | |
 
 ## Bloqueio automático
 
@@ -63,18 +59,17 @@ Container: imagens fixadas por digest, usuário 10001, `read_only`, `cap_drop AL
 - `npm audit --omit=dev`: 0 vulnerabilidades em produção. `npm audit` completo: 1 grupo alto em `tar` (≤8.0.1) via `ente-auth-wasm → wasm-pack` — apenas build-time, não incluído na imagem; não corrigido para não alterar o lockfile upstream.
 - Configurações de desenvolvedor ainda permitem digitar outro servidor (limitado pelo CSP).
 
-## Testes (dados fictícios, stack local do Museum)
+## Testes (dados fictícios)
 
-| Teste | Resultado |
-|---|---|
-| Vitest (3 arquivos) | 19/19 passam |
-| Build da imagem Docker | OK |
-| E2E `deploy/tests/web-e2e.mjs` (Playwright + Edge; cliente libsodium segue o formato Ente) | 14/14 passam: signup, chave, 3 entidades, login pt-BR, códigos, busca, aviso/bloqueio (relógio simulado), sessão limpa, mensagem de bloqueio, origens de rede, CSP, persistência após reinício |
-| Android↔Web com app real | **NÃO EXECUTADO** |
-| Bloqueio com 5 min reais | NÃO EXECUTADO (relógio simulado) |
-| `tsc --noEmit` | erros preexistentes (pacotes wasm não gerados, `generate.tsx`) |
+- `deploy/homolog/e2e.mjs`: navegador real (Edge) contra a pilha local de `deploy/homolog` — 31 verificações, incluindo e-mail, cadastro pelos três métodos (câmera com vídeo simulado), conflito, backup, restauração com a API bloqueada e ausência de segredos em texto claro nas requisições.
+- `npm test`: 16 passam; 8 de `tests/extension-cache.test.ts` (extensão de navegador) falham com o Node 22 da imagem de build, inclusive sem as mudanças da 1.1.
 
-Executar o E2E: ver cabeçalho do script (usa `NODE_TLS_REJECT_UNAUTHORIZED=0` apenas por causa da CA interna do Caddy em teste; o produto não altera a validação TLS). Há 2 erros 404 de recursos no console, não identificados.
+Executar:
+
+```powershell
+python deploy\homolog\start.py
+node deploy\homolog\e2e.mjs
+```
 
 ## Merge com upstream
 

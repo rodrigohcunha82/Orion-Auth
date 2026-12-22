@@ -23,7 +23,7 @@ def main():
     ap.add_argument("apk")
     ap.add_argument("--ca", default=None)
     a = ap.parse_args()
-    needles = [b"orion_lab_ca", b"orion.test", b"br.com.orion.auth.lab", b"Orion Auth LAB",
+    needles = [b"orion_lab_ca", b"orion.test", b"localhost:8443", b"br.com.orion.auth.lab", b"Orion Auth LAB",
                "orion.test".encode("utf-16-le")]
     der = der_from_pem(a.ca) if a.ca else None
     bad = []

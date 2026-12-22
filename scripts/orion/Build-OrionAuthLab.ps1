@@ -16,7 +16,7 @@ param(
   [string]$KeyAlias = 'orionlab'
 )
 $ErrorActionPreference = 'Stop'
-if ($Endpoint -notmatch '^https://[a-z0-9.-]+\.test(:\d+)?/?$') { throw 'Endpoint de LAB deve ser https://*.test' }
+if ($Endpoint -notmatch '^https://([a-z0-9.-]+\.test|localhost)(:\d+)?/?$') { throw 'Endpoint de LAB deve ser https://*.test ou https://localhost' }
 if (-not (Test-Path $CaPath)) { throw "CA publica do lab nao encontrada: $CaPath" }
 $caText = Get-Content $CaPath -Raw
 if ($caText -match 'PRIVATE KEY') { throw 'O arquivo da CA contem chave privada; use somente o certificado publico.' }

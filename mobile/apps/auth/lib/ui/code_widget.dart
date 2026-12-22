@@ -7,6 +7,7 @@ import 'package:ente_auth/events/multi_select_action_requested_event.dart';
 import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/onboarding/view/setup_enter_secret_key_page.dart';
 import 'package:ente_auth/orion/clipboard_guard.dart';
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/services/local_backup_service.dart';
 import 'package:ente_auth/services/preference_service.dart';
 import 'package:ente_auth/store/code_display_store.dart';
@@ -184,7 +185,7 @@ class _CodeWidgetState extends State<CodeWidget> {
               ],
             ),
           ),
-          if (widget.code.type.isTOTPCompatible)
+          if (!isOrionFlavor && widget.code.type.isTOTPCompatible)
             Positioned(
               top: 0,
               left: 0,
@@ -607,6 +608,17 @@ class _CodeWidgetState extends State<CodeWidget> {
                         .copyWith(
                           color: colors.textBase,
                           fontFeatures: const [FontFeature.tabularFigures()],
+                        )
+                        // ORION PATCH: código em destaque.
+                        .merge(
+                          isOrionFlavor
+                              ? TextStyle(
+                                  fontFamily: 'JetBrainsMono',
+                                  fontSize: widget.isCompactMode ? 30 : 40,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1,
+                                )
+                              : null,
                         );
                 return Align(
                   alignment: Alignment.centerLeft,
@@ -626,6 +638,17 @@ class _CodeWidgetState extends State<CodeWidget> {
             ),
           ),
           SizedBox(width: metrics.codeRowGap),
+          // ORION PATCH: o contador fica ao lado do código.
+          if (isOrionFlavor && widget.code.type.isTOTPCompatible) ...[
+            CodeTimerProgress(
+              key: ValueKey('period_${widget.code.period}'),
+              period: widget.code.period,
+              isCompactMode: widget.isCompactMode,
+              timeOffsetInMilliseconds: PreferenceService.instance
+                  .timeOffsetInMilliSeconds(),
+            ),
+            SizedBox(width: metrics.codeRowGap),
+          ],
           if (widget.code.type.isTOTPCompatible)
             ConstrainedBox(
               constraints: BoxConstraints(

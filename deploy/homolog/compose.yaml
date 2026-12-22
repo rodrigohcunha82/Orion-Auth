@@ -32,6 +32,16 @@ services:
     ports: ["127.0.0.1:8011:8080"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
+  # HTTPS para o aparelho Android: "adb reverse tcp:8443 tcp:8443" e endpoint
+  # https://localhost:8443. A CA do Caddy só é confiada pelo APK LAB.
+  tls:
+    image: caddy:2-alpine
+    command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    ports: ["127.0.0.1:8443:8443"]
+    security_opt: ["no-new-privileges:true"]
   web:
     build:
       context: ../..
@@ -52,3 +62,4 @@ services:
 volumes:
   pgdata:
   minio:
+  caddy:

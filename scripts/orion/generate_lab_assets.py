@@ -28,9 +28,8 @@ def badge(img, y0, y1):
 
 
 def main():
-    if os.path.isdir(LAB):
-        shutil.rmtree(LAB)
-    shutil.copytree(ORION, LAB)
+    # Copia por cima: res/xml (configuração de rede do LAB) é mantido à mão.
+    shutil.copytree(ORION, LAB, dirs_exist_ok=True)
     for root, _, files in os.walk(LAB):
         for f in files:
             p = os.path.join(root, f)

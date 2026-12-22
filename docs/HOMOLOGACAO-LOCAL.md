@@ -59,7 +59,7 @@ Abra `https://auth.orion.test` no navegador.
 
 ## 4. O que testar na interface web
 
-A web do Ente Auth upstream é **somente leitura**: permite entrar, ver/pesquisar/copiar códigos TOTP, organizar por visualização e bloquear por inatividade, mas **não** cadastra, edita, exclui, importa nem exporta. Essas operações são feitas no app Android (LAB); a web mostra o resultado depois de sincronizar.
+Para a versão 1.1 use a pilha `deploy/homolog` (Web com cadastro, edição, importação e exportação; ver [WEB.md](WEB.md)). A pilha `deploy/local` descrita abaixo é a da 1.0.
 
 - Criar conta: o app Android (ou cliente de teste) cria a conta; o código de verificação aparece em `docker logs orion-lab-api` (não há SMTP).
 - Verificado automaticamente (`Test-OrionAuth.ps1`): cadastro de conta ficticia via API no formato Ente, login na web, descriptografia no navegador, códigos TOTP, busca, aviso e bloqueio por inatividade, limpeza de sessão, CSP sem violações, origens contatadas apenas `auth.orion.test`/`api-auth.orion.test`, persistência após reiniciar.

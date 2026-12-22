@@ -4,6 +4,8 @@ import 'package:ente_auth/events/codes_updated_event.dart';
 import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/models/code_display.dart';
 import 'package:ente_auth/onboarding/view/common/autofill_suggestions.dart';
+import 'package:ente_auth/orion/orion_config.dart';
+import 'package:ente_auth/orion/own_icon.dart';
 import 'package:ente_auth/services/autofill_service.dart';
 import 'package:ente_auth/store/code_display_store.dart';
 import 'package:ente_auth/ui/components/custom_icon_widget.dart';
@@ -17,6 +19,7 @@ import 'package:ente_events/event_bus.dart';
 import "package:ente_strings/ente_strings.dart";
 import 'package:ente_ui/components/buttons/button_widget.dart';
 import 'package:ente_ui/components/buttons/models/button_result.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:logging/logging.dart';
 import "package:material_ui/material_ui.dart";
@@ -203,6 +206,14 @@ class _SetupEnterSecretKeyPageState extends State<SetupEnterSecretKeyPage> {
                         ),
                       ),
                     ),
+                    if (isOrionFlavor)
+                      Center(
+                        child: TextButton.icon(
+                          onPressed: _pickOwnIcon,
+                          icon: const Icon(Icons.image_outlined),
+                          label: const Text('Usar uma imagem minha'),
+                        ),
+                      ),
                     const SizedBox(height: Spacing.xl),
                   ],
                   Semantics(
@@ -590,7 +601,11 @@ class _SetupEnterSecretKeyPageState extends State<SetupEnterSecretKeyPage> {
         websites: _type.isTOTPCompatible ? _websites : null,
       );
       if (widget.code != null) {
-        if (widget.code!.display.iconID != _customIconID.toLowerCase()) {
+        if (_iconSrc == IconSource.userImage) {
+          // ORION PATCH: o base64 diferencia maiúsculas.
+          display.iconID = _customIconID;
+        } else if (widget.code!.display.iconID !=
+            _customIconID.toLowerCase()) {
           display.iconID = _customIconID.toLowerCase();
         } else if (_iconSrc != IconSource.website &&
             widget.code!.issuer != issuer) {
@@ -659,6 +674,27 @@ class _SetupEnterSecretKeyPageState extends State<SetupEnterSecretKeyPage> {
       message ?? context.strings.pleaseVerifyDetails,
       showContactSupport: false,
     );
+  }
+
+  /// ORION PATCH: reduz a imagem escolhida e a guarda no próprio item, que é
+  /// cifrado e sincronizado como os demais campos.
+  Future<void> _pickOwnIcon() async {
+    final picked = await FilePicker.pickFiles(
+      type: FileType.image,
+      withData: true,
+    );
+    final bytes = picked?.files.single.bytes;
+    if (bytes == null) return;
+    try {
+      final icon = await encodeOwnIcon(bytes);
+      if (!mounted) return;
+      setState(() {
+        _customIconID = icon;
+        _iconSrc = IconSource.userImage;
+      });
+    } catch (e) {
+      if (mounted) showToast(context, 'Não foi possível usar esta imagem.');
+    }
   }
 
   Future<void> navigateToCustomIconPage() async {

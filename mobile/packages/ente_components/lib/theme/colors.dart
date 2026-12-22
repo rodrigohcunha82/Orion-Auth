@@ -138,7 +138,78 @@ class ColorTokens {
     final base = brightness == Brightness.dark
         ? colorTokensDark
         : colorTokensLight;
-    return base.withPrimary(_primaryTokensForApp(app, brightness));
+    final tokens = base.withPrimary(_primaryTokensForApp(app, brightness));
+    // ORION PATCH: superfícies e texto da identidade Orion no app Auth.
+    return app == ComponentApp.auth
+        ? tokens.withOrionSurfaces(brightness == Brightness.dark)
+        : tokens;
+  }
+
+
+  /// ORION PATCH
+  ColorTokens withOrionSurfaces(bool dark) {
+    return ColorTokens(
+      primaryLight: primaryLight,
+      primaryLightHover: primaryLightHover,
+      primaryLightPressed: primaryLightPressed,
+      primaryStroke: primaryStroke,
+      primary: primary,
+      primaryDark: primaryDark,
+      primaryDarker: primaryDarker,
+      greenLight: greenLight,
+      greenLightHover: greenLightHover,
+      greenLightPressed: greenLightPressed,
+      greenStroke: greenStroke,
+      green: green,
+      greenDark: greenDark,
+      greenDarker: greenDarker,
+      blueLight: blueLight,
+      blueLightHover: blueLightHover,
+      blueLightPressed: blueLightPressed,
+      blueStroke: blueStroke,
+      blue: blue,
+      blueDark: blueDark,
+      blueDarker: blueDarker,
+      purpleLight: purpleLight,
+      purpleLightHover: purpleLightHover,
+      purpleLightPressed: purpleLightPressed,
+      purpleStroke: purpleStroke,
+      purple: purple,
+      purpleDark: purpleDark,
+      purpleDarker: purpleDarker,
+      warningLight: warningLight,
+      warning: warning,
+      warningDark: warningDark,
+      warningDarker: warningDarker,
+      cautionLight: cautionLight,
+      caution: caution,
+      textLight: dark ? const Color(0xFF91A4C3) : const Color(0xFF52627F),
+      textBase: dark ? const Color(0xFFF1F5F9) : const Color(0xFF0B1220),
+      textDark: dark ? const Color(0xFF91A4C3) : const Color(0xFF52627F),
+      textDarker: textDarker,
+      textLighter: textLighter,
+      textLightest: textLightest,
+      textReverse: textReverse,
+      iconColor: iconColor,
+      backgroundBase: dark ? const Color(0xFF0B1220) : const Color(0xFFF4F7FB),
+      fillLight: dark ? const Color(0xFF162338) : const Color(0xFFFFFFFF),
+      fillBase: fillBase,
+      fillDark: dark ? const Color(0xFF101A2C) : const Color(0xFFE8EEF8),
+      fillDarker: dark ? const Color(0xFF1D2C46) : const Color(0xFFDDE6F4),
+      fillDarkest: dark ? const Color(0xFF243552) : const Color(0xFFD2DDF0),
+      strokeDark: dark ? const Color(0xFF3A5176) : const Color(0xFFB7C4DC),
+      strokeFaint: dark ? const Color(0xFF293C58) : const Color(0xFFD5DEEC),
+      accentOrangeLight: accentOrangeLight,
+      accentPinkLight: accentPinkLight,
+      accentTealLight: accentTealLight,
+      accentOrange: accentOrange,
+      accentPink: accentPink,
+      accentTeal: accentTeal,
+      specialContentReverse: specialContentReverse,
+      specialScrim: specialScrim,
+      specialWhite: specialWhite,
+      specialWhiteOverlay: specialWhiteOverlay,
+    );
   }
 
   ColorTokens withPrimary(PrimaryColorTokens primaryTokens) {
@@ -235,8 +306,7 @@ PrimaryColorTokens _primaryTokensForApp(
   return switch (app) {
     ComponentApp.photos =>
       dark ? greenPrimaryTokensDark : greenPrimaryTokensLight,
-    ComponentApp.auth =>
-      dark ? purplePrimaryTokensDark : purplePrimaryTokensLight,
+    ComponentApp.auth => dark ? orionPrimaryDark : orionPrimaryLight,
     ComponentApp.locker =>
       dark ? bluePrimaryTokensDark : bluePrimaryTokensLight,
   };
@@ -640,3 +710,24 @@ const List<Color> avatarDark = [
   Color.fromRGBO(209, 132, 132, 1),
   Color.fromRGBO(120, 181, 167, 1),
 ];
+
+/// ORION PATCH: azul da identidade Orion.
+const PrimaryColorTokens orionPrimaryDark = PrimaryColorTokens(
+  primaryLight: Color(0xFF1B2D52),
+  primaryLightHover: Color(0xFF213660),
+  primaryLightPressed: Color(0xFF27406F),
+  primaryStroke: Color(0xFF34528C),
+  primary: Color(0xFF5988FF),
+  primaryDark: Color(0xFF4673E6),
+  primaryDarker: Color(0xFF3760C4),
+);
+
+const PrimaryColorTokens orionPrimaryLight = PrimaryColorTokens(
+  primaryLight: Color(0xFFE7EEFF),
+  primaryLightHover: Color(0xFFDAE5FF),
+  primaryLightPressed: Color(0xFFCBDAFF),
+  primaryStroke: Color(0xFFB4C8FA),
+  primary: Color(0xFF2F5FD0),
+  primaryDark: Color(0xFF244CAB),
+  primaryDarker: Color(0xFF1B3B86),
+);

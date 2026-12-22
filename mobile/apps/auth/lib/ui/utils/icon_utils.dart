@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:ente_auth/models/code_display.dart';
 import 'package:ente_auth/services/preference_service.dart';
 import 'package:ente_auth/src/rust/api/icons_api.dart' as icons_api;
@@ -52,6 +54,20 @@ class IconUtils {
     double width = 24,
     String? iconSrc,
   }) {
+    // ORION PATCH: imagem própria (PNG em base64 URL), sem acesso à rede.
+    if (iconSrc == IconSource.userImage.value) {
+      try {
+        return Image.memory(
+          base64Url.decode(base64Url.normalize(provider)),
+          width: width,
+          height: width,
+          gaplessPlayback: true,
+          errorBuilder: (_, _, _) => _fallbackAvatar('?', width),
+        );
+      } on FormatException {
+        return _fallbackAvatar('?', width);
+      }
+    }
     try {
       final catalog = _catalog ??= icons_api.emptyIconCatalog();
       final preferWebsite =

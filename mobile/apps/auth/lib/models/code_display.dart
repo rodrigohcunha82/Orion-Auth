@@ -7,7 +7,9 @@ import 'package:logging/logging.dart';
 enum IconSource {
   simpleIcon('simpleIcon'),
   customIcon('customIcon'),
-  website('website');
+  website('website'),
+  // ORION PATCH: imagem escolhida pelo usuário, guardada no próprio item.
+  userImage('orionImage');
 
   const IconSource(this.value);
   final String value;
@@ -15,6 +17,7 @@ enum IconSource {
   static IconSource fromValue(String? value) => switch (value) {
     'simpleIcon' => IconSource.simpleIcon,
     'website' => IconSource.website,
+    'orionImage' => IconSource.userImage,
     _ => IconSource.customIcon,
   };
 }
