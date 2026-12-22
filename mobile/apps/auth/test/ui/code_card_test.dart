@@ -231,7 +231,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text(l10n.viewRawCodes), findsOneWidget);
-      expect(find.text(l10n.contactSupport), findsOneWidget);
+      expect(find.text(l10n.contactSupport), findsNothing);
       expect(tester.takeException(), isNull);
     });
   });

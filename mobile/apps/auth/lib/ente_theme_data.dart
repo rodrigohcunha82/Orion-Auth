@@ -1,8 +1,9 @@
 import 'package:ente_components/ente_components.dart';
 import 'package:material_ui/material_ui.dart';
 
-final lightThemeData = _buildAuthTheme(Brightness.light);
-final darkThemeData = _buildAuthTheme(Brightness.dark);
+// Getters: a cor escolhida no tema escuro pode mudar com o app aberto.
+ThemeData get lightThemeData => _buildAuthTheme(Brightness.light);
+ThemeData get darkThemeData => _buildAuthTheme(Brightness.dark);
 
 ThemeData _buildAuthTheme(Brightness brightness) {
   final base = ComponentTheme.themeForApp(
@@ -13,9 +14,7 @@ ThemeData _buildAuthTheme(Brightness brightness) {
     ComponentApp.auth,
     brightness: brightness,
   );
-  final cardColor = brightness == Brightness.light
-      ? colors.backgroundBase
-      : colors.fillLight;
+  final cardColor = colors.fillLight;
 
   final selectedColor = WidgetStateProperty.resolveWith<Color?>((states) {
     if (states.contains(WidgetState.disabled)) return null;

@@ -1,25 +1,42 @@
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/services/update_service.dart';
 import 'package:ente_auth/ui/settings/app_update_sheet.dart';
 import 'package:ente_auth/ui/settings/components/auth_settings_page_scaffold.dart';
 import 'package:ente_auth/utils/toast_util.dart';
+import 'package:ente_components/ente_components.dart';
+import 'package:ente_components/hugeicons.dart';
 import 'package:ente_strings/ente_strings.dart';
-import 'package:ente_ui/components/settings/about_settings_section.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class AboutSettingsPage extends StatelessWidget {
   const AboutSettingsPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.strings;
     return AuthSettingsPageScaffold(
-      title: l10n.about,
+      title: context.strings.about,
       children: [
-        AboutSettingsSection(
-          onCheckForUpdates: UpdateService.instance.supportsInAppUpdates()
-              ? () => _checkForUpdates(context)
-              : null,
+        SettingsItem(
+          title: 'Código-fonte',
+          subtitle: 'Orion Auth, baseado no Ente Auth (licença AGPL-3.0).',
+          subtitleMaxLines: 3,
+          icon: HugeIcons.strokeRoundedGithub,
+          showOnlyLoadingState: true,
+          onTap: () => launchUrlString(
+            orionSourceUrl,
+            mode: LaunchMode.externalApplication,
+          ),
         ),
+        if (UpdateService.instance.supportsInAppUpdates()) ...[
+          const SizedBox(height: Spacing.sm),
+          SettingsItem(
+            title: context.strings.checkForUpdates,
+            icon: HugeIcons.strokeRoundedDownload04,
+            showOnlyLoadingState: true,
+            onTap: () => _checkForUpdates(context),
+          ),
+        ],
       ],
     );
   }

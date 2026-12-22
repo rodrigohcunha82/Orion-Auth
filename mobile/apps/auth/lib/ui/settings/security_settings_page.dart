@@ -1,8 +1,8 @@
 import 'package:ente_account_settings/account_settings.dart';
-import 'package:ente_accounts/services/passkey_service.dart';
 import 'package:ente_accounts/services/user_service.dart';
 import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/orion/access_page.dart';
+import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/ui/settings/components/auth_settings_page_scaffold.dart';
 import 'package:ente_auth/utils/dialog_util.dart';
 import 'package:ente_auth/utils/toast_util.dart';
@@ -14,8 +14,8 @@ import 'package:ente_lock_screen/ui/lock_screen_options.dart';
 import 'package:ente_strings/ente_strings.dart';
 import 'package:ente_ui/components/buttons/button_widget.dart';
 import 'package:ente_ui/components/buttons/models/button_result.dart';
-import 'package:logging/logging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher_string.dart';
 
 class SecuritySettingsPage extends StatefulWidget {
   const SecuritySettingsPage({super.key});
@@ -26,7 +26,6 @@ class SecuritySettingsPage extends StatefulWidget {
 
 class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
   final _config = Configuration.instance;
-  final _logger = Logger('SecuritySettingsPage');
   late final _hasLoggedIn = _config.hasConfiguredAccount();
 
   @override
@@ -46,10 +45,15 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
           ),
           const SizedBox(height: Spacing.sm),
           SettingsItem(
-            title: context.strings.passkey,
+            title: 'Segurança na Web',
+            subtitle: 'Senha, 2FA e chave de recuperação no site do Orion.',
+            subtitleMaxLines: 3,
             icon: HugeIcons.strokeRoundedFingerAccess,
             showOnlyLoadingState: true,
-            onTap: _openPasskey,
+            onTap: () => launchUrlString(
+              orionWebUrl,
+              mode: LaunchMode.externalApplication,
+            ),
           ),
           const SizedBox(height: Spacing.sm),
           SettingsItem(
@@ -85,24 +89,6 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
         );
     if (!hasAuthenticated || !mounted) return;
     await _updateEmailMFA(!UserService.instance.hasEmailMFAEnabled());
-  }
-
-  Future<void> _openPasskey() async {
-    try {
-      final hasAuthenticated = await LocalAuthenticationService.instance
-          .requestLocalAuthentication(
-            context,
-            context.strings.authenticateGeneric,
-            refocusWindows: false,
-          );
-      if (!hasAuthenticated || !mounted) return;
-      await PasskeyService.instance.openPasskeyPage(context);
-    } catch (error, stackTrace) {
-      _logger.severe('Failed to open passkey page', error, stackTrace);
-      if (mounted) {
-        await showGenericErrorDialog(context: context, error: error);
-      }
-    }
   }
 
   Future<void> _openActiveSessions() async {

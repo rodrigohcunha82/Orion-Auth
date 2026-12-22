@@ -58,7 +58,7 @@ class DeleteAccountReasonStep extends StatelessWidget {
         ),
         const SizedBox(height: Spacing.sm),
         Text(
-          context.strings.thisHelpsUsImproveEnte,
+          'Informe o motivo da exclusão.',
           style: TextStyles.body.copyWith(color: colors.textLight),
         ),
         const SizedBox(height: Spacing.lg),

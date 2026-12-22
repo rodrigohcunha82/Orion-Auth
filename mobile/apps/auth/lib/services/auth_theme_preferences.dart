@@ -1,6 +1,7 @@
 import "dart:convert";
 
 import "package:ente_auth/orion/orion_config.dart";
+import "package:ente_components/ente_components.dart";
 import "package:material_ui/material_ui.dart";
 import "package:shared_preferences/shared_preferences.dart";
 
@@ -25,6 +26,21 @@ class AuthThemePreferences {
 
     // ORION PATCH: dark by default.
     return isOrionFlavor ? ThemeMode.dark : ThemeMode.system;
+  }
+
+  static const _orionAccentKey = "orion_dark_accent";
+
+  static Future<void> loadOrionAccent() async {
+    final prefs = await SharedPreferences.getInstance();
+    final name = prefs.getString(_orionAccentKey);
+    ColorTokens.orionAccent =
+        OrionAccent.values.asNameMap()[name] ?? OrionAccent.blue;
+  }
+
+  static Future<void> setOrionAccent(OrionAccent accent) async {
+    ColorTokens.orionAccent = accent;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_orionAccentKey, accent.name);
   }
 
   static Future<void> setThemeMode(ThemeMode themeMode) =>

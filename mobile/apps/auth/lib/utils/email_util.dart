@@ -49,19 +49,6 @@ Future<void> sendLogs(
     body: l10n.sendLogsDescription,
     buttons: [
       ButtonWidget(
-        isInAlert: true,
-        buttonType: ButtonType.neutral,
-        labelText: l10n.reportABug,
-        buttonAction: ButtonAction.first,
-        shouldSurfaceExecutionStates: false,
-        onTap: () async {
-          await openSupportPage(subject, body);
-          if (postShare != null) {
-            postShare();
-          }
-        },
-      ),
-      ButtonWidget(
         buttonType: ButtonType.secondary,
         labelText: l10n.viewLogsAction,
         buttonAction: ButtonAction.second,

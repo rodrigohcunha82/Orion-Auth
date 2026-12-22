@@ -148,6 +148,7 @@ Future<void> _runInForeground() async {
   AppThemeConfig.initialize(EnteApp.auth);
   components.ComponentTheme.configure(app: components.ComponentApp.auth);
   final savedThemeMode = await AuthThemePreferences.getThemeMode();
+  await AuthThemePreferences.loadOrionAccent();
   final configuration = Configuration.instance;
   return await _runWithLogs(() async {
     _logger.info("Starting app in foreground");

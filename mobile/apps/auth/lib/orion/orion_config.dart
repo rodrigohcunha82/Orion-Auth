@@ -7,3 +7,6 @@ bool get isOrionFlavor => appFlavor == 'orion' || appFlavor == 'orionlab';
 
 /// Orion never reports crashes or telemetry to third parties.
 bool get orionTelemetryDisabled => isOrionFlavor;
+
+const orionWebUrl = 'https://autentykator.mexcloud.com.br';
+const orionSourceUrl = 'https://github.com/rodrigohcunha82/Orion-Auth';

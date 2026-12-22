@@ -25,12 +25,16 @@ class DataSettingsPage extends StatelessWidget {
       children: [
         SettingsItem(
           title: l10n.importCodes,
+          subtitle: 'Traz códigos de outro autenticador ou de um arquivo.',
+          subtitleMaxLines: 3,
           icon: HugeIcons.strokeRoundedFileImport,
           onTap: () => _openImportCodes(context),
         ),
         const SizedBox(height: Spacing.sm),
         SettingsItem(
           title: l10n.exportCodes,
+          subtitle: 'Salva uma cópia dos códigos em arquivo. Sem senha, quem abrir o arquivo vê os códigos.',
+          subtitleMaxLines: 3,
           icon: HugeIcons.strokeRoundedFileExport,
           showOnlyLoadingState: true,
           onTap: () => handleExportClick(context),
@@ -38,6 +42,8 @@ class DataSettingsPage extends StatelessWidget {
         const SizedBox(height: Spacing.sm),
         SettingsItem(
           title: l10n.duplicateCodes,
+          subtitle: 'Procura códigos repetidos e permite apagar as cópias.',
+          subtitleMaxLines: 3,
           icon: HugeIcons.strokeRoundedCopy01,
           showOnlyLoadingState: true,
           onTap: () => _openDuplicateCodes(context),
@@ -46,6 +52,8 @@ class DataSettingsPage extends StatelessWidget {
           const SizedBox(height: Spacing.sm),
           SettingsItem(
             title: l10n.localBackupSidebarTitle,
+            subtitle: 'Grava cópias automáticas, protegidas por senha, numa pasta do aparelho.',
+            subtitleMaxLines: 3,
             icon: HugeIcons.strokeRoundedHardDrive,
             onTap: () =>
                 pushAuthSettingsPage(context, const LocalBackupSettingsPage()),

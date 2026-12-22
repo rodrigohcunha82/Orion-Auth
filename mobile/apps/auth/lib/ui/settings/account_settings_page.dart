@@ -4,6 +4,7 @@ import 'package:ente_account_settings/account_settings.dart';
 import 'package:ente_accounts/pages/change_email_dialog.dart';
 import 'package:ente_accounts/pages/password_entry_page.dart';
 import 'package:ente_auth/core/configuration.dart';
+import 'package:ente_auth/orion/delete_confirmation.dart';
 import 'package:ente_auth/ui/components/recovery_key_sheet.dart';
 import 'package:ente_auth/ui/home_page.dart';
 import 'package:ente_auth/ui/settings/components/auth_settings_page_scaffold.dart';
@@ -41,7 +42,7 @@ class AccountSettingsPage extends StatelessWidget {
           icon: HugeIcons.strokeRoundedKey01,
           onTap: () => _showRecoveryKey(context),
         ),
-        const SizedBox(height: Spacing.sm),
+        const SizedBox(height: 96),
         SettingsItem(
           title: l10n.deleteAccount,
           icon: HugeIcons.strokeRoundedDelete02,
@@ -100,6 +101,7 @@ class AccountSettingsPage extends StatelessWidget {
   }
 
   Future<void> _deleteAccount(BuildContext context) async {
+    if (!await confirmAccountDeletion(context) || !context.mounted) return;
     final authenticated = await LocalAuthenticationService.instance
         .requestLocalAuthentication(
           context,

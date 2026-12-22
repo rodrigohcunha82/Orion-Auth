@@ -146,8 +146,12 @@ class ColorTokens {
   }
 
 
+  /// ORION PATCH: cor escolhida para o tema escuro.
+  static OrionAccent orionAccent = OrionAccent.blue;
+
   /// ORION PATCH
   ColorTokens withOrionSurfaces(bool dark) {
+    final surface = orionAccent._surface;
     return ColorTokens(
       primaryLight: primaryLight,
       primaryLightHover: primaryLightHover,
@@ -183,22 +187,23 @@ class ColorTokens {
       warningDarker: warningDarker,
       cautionLight: cautionLight,
       caution: caution,
-      textLight: dark ? const Color(0xFF91A4C3) : const Color(0xFF52627F),
+      textLight: dark ? surface.muted : const Color(0xFF45526B),
       textBase: dark ? const Color(0xFFF1F5F9) : const Color(0xFF0B1220),
-      textDark: dark ? const Color(0xFF91A4C3) : const Color(0xFF52627F),
+      textDark: dark ? surface.muted : const Color(0xFF45526B),
       textDarker: textDarker,
       textLighter: textLighter,
       textLightest: textLightest,
       textReverse: textReverse,
       iconColor: iconColor,
-      backgroundBase: dark ? const Color(0xFF0B1220) : const Color(0xFFF4F7FB),
-      fillLight: dark ? const Color(0xFF162338) : const Color(0xFFFFFFFF),
+      // Tema claro em cinza-azulado, sem branco puro.
+      backgroundBase: dark ? surface.background : const Color(0xFFDDE2EA),
+      fillLight: dark ? surface.card : const Color(0xFFE9ECF2),
       fillBase: fillBase,
-      fillDark: dark ? const Color(0xFF101A2C) : const Color(0xFFE8EEF8),
-      fillDarker: dark ? const Color(0xFF1D2C46) : const Color(0xFFDDE6F4),
-      fillDarkest: dark ? const Color(0xFF243552) : const Color(0xFFD2DDF0),
-      strokeDark: dark ? const Color(0xFF3A5176) : const Color(0xFFB7C4DC),
-      strokeFaint: dark ? const Color(0xFF293C58) : const Color(0xFFD5DEEC),
+      fillDark: dark ? surface.low : const Color(0xFFD3D9E3),
+      fillDarker: dark ? surface.high : const Color(0xFFC8D0DD),
+      fillDarkest: dark ? surface.highest : const Color(0xFFBDC6D6),
+      strokeDark: dark ? surface.strokeStrong : const Color(0xFF9AA7BE),
+      strokeFaint: dark ? surface.stroke : const Color(0xFFC2CAD8),
       accentOrangeLight: accentOrangeLight,
       accentPinkLight: accentPinkLight,
       accentTealLight: accentTealLight,
@@ -306,7 +311,8 @@ PrimaryColorTokens _primaryTokensForApp(
   return switch (app) {
     ComponentApp.photos =>
       dark ? greenPrimaryTokensDark : greenPrimaryTokensLight,
-    ComponentApp.auth => dark ? orionPrimaryDark : orionPrimaryLight,
+    ComponentApp.auth =>
+      dark ? ColorTokens.orionAccent._primary : orionPrimaryLight,
     ComponentApp.locker =>
       dark ? bluePrimaryTokensDark : bluePrimaryTokensLight,
   };
@@ -730,4 +736,119 @@ const PrimaryColorTokens orionPrimaryLight = PrimaryColorTokens(
   primary: Color(0xFF2F5FD0),
   primaryDark: Color(0xFF244CAB),
   primaryDarker: Color(0xFF1B3B86),
+);
+
+/// ORION PATCH: cores do tema escuro (nome, destaque e superfícies).
+enum OrionAccent {
+  blue('Azul Orion'),
+  emerald('Verde diamante'),
+  purple('Roxo'),
+  gold('Dourado');
+
+  const OrionAccent(this.label);
+
+  final String label;
+
+  Color get color => _primary.primary;
+
+  PrimaryColorTokens get _primary => switch (this) {
+    blue => orionPrimaryDark,
+    emerald => orionEmeraldDark,
+    purple => orionPurpleDark,
+    gold => orionGoldDark,
+  };
+
+  _OrionSurface get _surface => switch (this) {
+    blue => const _OrionSurface(
+      Color(0xFF0B1220),
+      Color(0xFF162338),
+      Color(0xFF101A2C),
+      Color(0xFF1D2C46),
+      Color(0xFF243552),
+      Color(0xFF3A5176),
+      Color(0xFF293C58),
+      Color(0xFF91A4C3),
+    ),
+    emerald => const _OrionSurface(
+      Color(0xFF071411),
+      Color(0xFF10251F),
+      Color(0xFF0B1C17),
+      Color(0xFF163229),
+      Color(0xFF1C3F34),
+      Color(0xFF2E6252),
+      Color(0xFF21473B),
+      Color(0xFF94BCAE),
+    ),
+    purple => const _OrionSurface(
+      Color(0xFF100C1C),
+      Color(0xFF1F1836),
+      Color(0xFF171128),
+      Color(0xFF2A2148),
+      Color(0xFF342A59),
+      Color(0xFF54458A),
+      Color(0xFF3C3164),
+      Color(0xFFACA2CC),
+    ),
+    gold => const _OrionSurface(
+      Color(0xFF12100A),
+      Color(0xFF241F12),
+      Color(0xFF1B170D),
+      Color(0xFF312A18),
+      Color(0xFF3D341E),
+      Color(0xFF6B5A30),
+      Color(0xFF4A3F23),
+      Color(0xFFC2B692),
+    ),
+  };
+}
+
+/// fundo, cartão, baixo, alto, mais alto, borda forte, borda, texto apagado.
+class _OrionSurface {
+  const _OrionSurface(
+    this.background,
+    this.card,
+    this.low,
+    this.high,
+    this.highest,
+    this.strokeStrong,
+    this.stroke,
+    this.muted,
+  );
+
+  final Color background;
+  final Color card;
+  final Color low;
+  final Color high;
+  final Color highest;
+  final Color strokeStrong;
+  final Color stroke;
+  final Color muted;
+}
+
+const PrimaryColorTokens orionEmeraldDark = PrimaryColorTokens(
+  primaryLight: Color(0xFF12392F),
+  primaryLightHover: Color(0xFF17473B),
+  primaryLightPressed: Color(0xFF1C5547),
+  primaryStroke: Color(0xFF2A7361),
+  primary: Color(0xFF1FA98A),
+  primaryDark: Color(0xFF188E73),
+  primaryDarker: Color(0xFF12735D),
+);
+const PrimaryColorTokens orionPurpleDark = PrimaryColorTokens(
+  primaryLight: Color(0xFF2C1F52),
+  primaryLightHover: Color(0xFF362764),
+  primaryLightPressed: Color(0xFF412F76),
+  primaryStroke: Color(0xFF543E99),
+  primary: Color(0xFF8B5CF6),
+  primaryDark: Color(0xFF7646DE),
+  primaryDarker: Color(0xFF6036BC),
+);
+const PrimaryColorTokens orionGoldDark = PrimaryColorTokens(
+  primaryLight: Color(0xFF3A2F12),
+  primaryLightHover: Color(0xFF483A17),
+  primaryLightPressed: Color(0xFF57461C),
+  primaryStroke: Color(0xFF7A6326),
+  primary: Color(0xFFB8901F),
+  primaryDark: Color(0xFF9C7918),
+  primaryDarker: Color(0xFF7F6213),
 );

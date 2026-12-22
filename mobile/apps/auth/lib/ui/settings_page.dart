@@ -4,7 +4,6 @@ import 'package:ente_accounts/models/user_details.dart';
 import 'package:ente_accounts/services/user_service.dart';
 import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/onboarding/view/onboarding_page.dart';
-import 'package:ente_auth/services/review_service.dart';
 import 'package:ente_auth/store/code_store.dart';
 import 'package:ente_auth/ui/settings/about_settings_page.dart';
 import 'package:ente_auth/ui/settings/account_settings_page.dart';
@@ -12,9 +11,7 @@ import 'package:ente_auth/ui/settings/components/auth_settings_navigation.dart';
 import 'package:ente_auth/ui/settings/components/auth_settings_page_scaffold.dart';
 import 'package:ente_auth/ui/settings/data/data_settings_page.dart';
 import 'package:ente_auth/ui/settings/data/export_widget.dart';
-import 'package:ente_auth/ui/settings/developer_settings_widget.dart';
 import 'package:ente_auth/ui/settings/general_settings_page.dart';
-import 'package:ente_auth/ui/settings/notification_banner_widget.dart';
 import 'package:ente_auth/ui/settings/search/settings_search_registry.dart';
 import 'package:ente_auth/ui/settings/security_settings_page.dart';
 import 'package:ente_auth/ui/settings/support_settings_page.dart';
@@ -25,8 +22,7 @@ import 'package:ente_components/hugeicons.dart';
 import 'package:ente_lock_screen/local_authentication_service.dart';
 import 'package:ente_strings/ente_strings.dart';
 import 'package:ente_ui/components/buttons/button_widget.dart';
-import 'package:ente_ui/components/settings/app_engagement_section.dart';
-import 'package:ente_ui/components/settings/more_from_ente_footer.dart';
+import 'package:ente_ui/components/settings/app_version_widget.dart';
 import 'package:ente_ui/pages/settings_search_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -135,8 +131,6 @@ class SettingsPage extends StatelessWidget {
         onTap: () => pushAuthSettingsPage(context, const GeneralSettingsPage()),
       ),
       const SizedBox(height: Spacing.sm),
-      AppEngagementSection(reviewUrl: ReviewService.url),
-      const SizedBox(height: Spacing.sm),
       SettingsItem(
         title: l10n.support,
         icon: HugeIcons.strokeRoundedHelpCircle,
@@ -166,9 +160,7 @@ class SettingsPage extends StatelessWidget {
     }
 
     contents.addAll([
-      const MoreFromEnteFooter(currentApp: ComponentApp.auth),
-      const DeveloperSettingsWidget(),
-      NotificationBannerWidget(userDetails: userDetails),
+      const AppVersionWidget(),
       const SizedBox(height: 60),
     ]);
 

@@ -1,5 +1,4 @@
 import 'package:ente_auth/ui/settings/data/import_page.dart';
-import 'package:ente_auth/utils/platform_util.dart';
 import 'package:ente_components/ente_components.dart';
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import 'package:ente_strings/ente_strings.dart';
@@ -134,15 +133,6 @@ class HomeEmptyStateWidget extends StatelessWidget {
                                   const ImportCodePage(),
                                 ),
                                 child: Text(l10n.importCodes),
-                              ),
-                              TextButton(
-                                style: linkStyle,
-                                child: Text(l10n.faq),
-                                onPressed: () {
-                                  PlatformUtil.openUrlInBrowser(
-                                    'https://ente.com/help/auth/faq',
-                                  );
-                                },
                               ),
                             ],
                           ),

@@ -20,7 +20,6 @@ import 'package:ente_auth/ui/settings/developer_settings_widget.dart';
 import 'package:ente_auth/ui/settings/language_picker.dart';
 import 'package:ente_auth/utils/debug_build_flags.dart';
 import 'package:ente_auth/utils/dialog_util.dart';
-import 'package:ente_auth/utils/platform_util.dart';
 import 'package:ente_auth/utils/toast_util.dart';
 import 'package:ente_components/ente_components.dart';
 import 'package:ente_events/event_bus.dart';
@@ -28,7 +27,6 @@ import 'package:ente_pure_utils/ente_pure_utils.dart';
 import 'package:ente_strings/ente_strings.dart';
 import 'package:ente_ui/components/buttons/button_widget.dart';
 import 'package:ente_ui/components/buttons/models/button_result.dart';
-import 'package:ente_ui/components/buttons/models/button_type.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:local_auth/local_auth.dart';
@@ -329,15 +327,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       context: context,
       title: l10n.unableToAccessYourCodes,
       body: l10n.offlineKeyUnavailableMessage,
-      buttons: [
-        ButtonWidget(
-          buttonType: ButtonType.neutral,
-          labelText: l10n.troubleshooting,
-          onTap: () => PlatformUtil.openUrlInBrowser(
-            "https://ente.com/help/auth/troubleshooting/offline-codes-unavailable",
-          ),
-        ),
-      ],
+      buttons: const [],
       isDismissible: false,
     );
   }

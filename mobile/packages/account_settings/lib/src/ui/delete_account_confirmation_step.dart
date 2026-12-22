@@ -32,12 +32,13 @@ class DeleteAccountConfirmationStep extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          context.strings.permanentlyDeleteYourEnteAccount,
+          // ORION PATCH
+          'Excluir sua conta Orion Auth',
           style: TextStyles.display3.copyWith(color: colors.textBase),
         ),
         const SizedBox(height: Spacing.sm),
         Text(
-          context.strings.oneAccountAcrossEnteApps,
+          'A conta e os códigos serão apagados de forma definitiva.',
           style: TextStyles.body.copyWith(color: colors.textLight),
         ),
         const SizedBox(height: Spacing.lg),
@@ -52,7 +53,7 @@ class DeleteAccountConfirmationStep extends StatelessWidget {
               onChanged: canConfirm ? onConfirmationChanged : null,
               selectedColor: colors.warning,
             ),
-            label: context.strings.confirmDeleteAccountAcrossApps,
+            label: 'Entendo que esta exclusão não pode ser desfeita.',
           ),
         ),
       ],
@@ -105,45 +106,20 @@ class _SummaryRows extends StatelessWidget {
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
+    // ORION PATCH: só o autenticador; fotos e locker não existem no Orion.
     return Column(
       children: [
         _row(
-          app: ComponentApp.photos,
-          title: summary == null
-              ? context.strings.entePhotos
-              : context.strings.photosAndVideosCount(
-                  count: summary.photosAndVideosCount,
-                  formattedCount: numberFormat.format(
-                    summary.photosAndVideosCount,
-                  ),
-                ),
-          subtitle: summary == null ? null : context.strings.entePhotos,
-        ),
-        const SizedBox(height: Spacing.sm),
-        _row(
           app: ComponentApp.auth,
           title: summary == null
-              ? context.strings.enteAuth
+              ? 'Códigos do Orion Auth'
               : context.strings.authenticatorCodesCount(
                   count: summary.authenticatorCodesCount,
                   formattedCount: numberFormat.format(
                     summary.authenticatorCodesCount,
                   ),
                 ),
-          subtitle: summary == null ? null : context.strings.enteAuth,
-        ),
-        const SizedBox(height: Spacing.sm),
-        _row(
-          app: ComponentApp.locker,
-          title: summary == null
-              ? context.strings.enteLocker
-              : context.strings.lockerRecordsCount(
-                  count: summary.lockerRecordsCount,
-                  formattedCount: numberFormat.format(
-                    summary.lockerRecordsCount,
-                  ),
-                ),
-          subtitle: summary == null ? null : context.strings.enteLocker,
+          subtitle: summary == null ? null : 'Orion Auth',
         ),
       ],
     );
@@ -159,7 +135,7 @@ class _SummaryRows extends StatelessWidget {
       subtitle: subtitle,
       titleMaxLines: 1,
       subtitleMaxLines: 1,
-      leading: EnteAppIcon(app: app),
+      leading: const HugeIcon(icon: HugeIcons.strokeRoundedSecurityCheck),
     );
   }
 }

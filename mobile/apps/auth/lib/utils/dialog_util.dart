@@ -25,7 +25,8 @@ Future<ButtonResult?> showErrorDialog(
   String title,
   String? body, {
   bool isDismissable = true,
-  bool showContactSupport = true,
+  // ORION PATCH: não há suporte por e-mail; nada vai para o Ente.
+  bool showContactSupport = false,
   String dismissButtonLabel = "OK",
   bool useRootNavigator = false,
 }) async {

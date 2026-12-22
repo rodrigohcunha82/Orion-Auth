@@ -11,6 +11,7 @@ import 'package:ente_auth/services/update_service.dart';
 import 'package:ente_auth/services/window_listener_service.dart';
 import 'package:ente_auth/ui/home_page.dart';
 import 'package:ente_auth/ui/settings/app_update_sheet.dart';
+import 'package:ente_components/ente_components.dart';
 import 'package:ente_events/event_bus.dart';
 import 'package:ente_events/models/signed_in_event.dart';
 import 'package:ente_events/models/signed_out_event.dart';
@@ -44,6 +45,15 @@ class App extends StatefulWidget {
     );
   }
 
+  static Future<void> setOrionAccent(
+    BuildContext context,
+    OrionAccent accent,
+  ) async {
+    final state = context.findAncestorStateOfType<_AppState>()!;
+    await AuthThemePreferences.setOrionAccent(accent);
+    state.refreshTheme();
+  }
+
   @override
   State<App> createState() => _AppState();
 }
@@ -58,6 +68,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     setState(() {
       locale = newLocale;
     });
+  }
+
+  void refreshTheme() {
+    if (mounted) setState(() {});
   }
 
   Future<void> setThemeMode(ThemeMode themeMode) async {

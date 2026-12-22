@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/services/autofill_service.dart';
 import 'package:ente_auth/services/flagservice.dart';
-import 'package:ente_auth/services/review_service.dart';
 import 'package:ente_auth/services/update_service.dart';
 import 'package:ente_auth/services/watch/service.dart';
 import 'package:ente_auth/ui/settings/about_settings_page.dart';
@@ -21,7 +20,6 @@ import 'package:ente_strings/ente_strings.dart';
 import 'package:ente_ui/models/settings_search_item.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class SettingsSearchRegistry {
   static List<SettingsSearchItem> getSearchableItems(
@@ -83,7 +81,7 @@ class SettingsSearchRegistry {
         l10n.security,
         if (hasLoggedIn) ...[
           l10n.emailVerificationToggle,
-          l10n.passkey,
+          'Segurança na Web',
           l10n.viewActiveSessions,
         ],
       ])
@@ -143,29 +141,9 @@ class SettingsSearchRegistry {
           icon: HugeIcons.strokeRoundedSettings01,
           routeBuilder: (_) => const GeneralSettingsPage(),
         ),
-      SettingsSearchItem(
-        title: l10n.merchandise,
-        sectionPath: l10n.settings,
-        icon: HugeIcons.strokeRoundedTShirt,
-        onTap: (_) => launchUrlString(
-          'https://shop.ente.com',
-          mode: LaunchMode.externalApplication,
-        ),
-      ),
-      SettingsSearchItem(
-        title: l10n.rateUs,
-        sectionPath: l10n.settings,
-        icon: HugeIcons.strokeRoundedStar,
-        onTap: (_) => launchUrlString(
-          ReviewService.url,
-          mode: LaunchMode.externalApplication,
-        ),
-      ),
       for (final title in [
         l10n.support,
-        l10n.faq,
-        l10n.suggestFeatures,
-        l10n.reportABug,
+        'Exportar registros',
       ])
         SettingsSearchItem(
           title: title,
@@ -175,10 +153,7 @@ class SettingsSearchRegistry {
         ),
       for (final title in [
         l10n.about,
-        l10n.weAreOpenSource,
-        l10n.blog,
-        l10n.privacy,
-        l10n.termsOfServicesTitle,
+        'Código-fonte',
         if (UpdateService.instance.supportsInAppUpdates()) l10n.checkForUpdates,
       ])
         SettingsSearchItem(

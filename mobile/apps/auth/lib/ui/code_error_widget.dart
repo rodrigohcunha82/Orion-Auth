@@ -1,6 +1,5 @@
 import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/ui/tools/debug/raw_codes_viewer.dart';
-import 'package:ente_auth/utils/email_util.dart';
 import 'package:ente_components/ente_components.dart';
 import 'package:ente_components/hugeicons.dart';
 import 'package:ente_strings/ente_strings.dart';
@@ -95,16 +94,6 @@ class CodeErrorWidget extends StatelessWidget {
                                 barrierColor: Colors.black87,
                                 barrierDismissible: false,
                               );
-                            },
-                          ),
-                          ButtonComponent(
-                            label: l10n.contactSupport,
-                            variant: ButtonComponentVariant.secondary,
-                            size: ButtonComponentSize.small,
-                            density: ButtonComponentDensity.compact,
-                            shouldSurfaceExecutionStates: false,
-                            onTap: () async {
-                              await sendEmail(context, to: "support@ente.com");
                             },
                           ),
                         ],
