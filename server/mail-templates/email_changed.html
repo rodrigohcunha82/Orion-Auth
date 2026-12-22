@@ -1,143 +1,27 @@
-<!DOCTYPE html>
-<html>
-  <meta content="text/html; charset=utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1,
-  minimum-scale=1" />
-  <style>
-    body {
-      background-color: #f0f1f3;
-      font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
-      font-size: 16px;
-      line-height: 27px;
-      margin: 0;
-      color: #444;
-    }
-
-    pre {
-      background: #f4f4f4f4;
-      padding: 2px;
-    }
-
-    table {
-      width: 100%;
-      border: 1px solid #ddd;
-    }
-
-    table td {
-      border-color: #ddd;
-      padding: 5px;
-    }
-
-    .wrap {
-      background-color: #fff;
-      padding: 30px;
-      max-width: 525px;
-      margin: 0 auto;
-      border-radius: 5px;
-    }
-
-    .button {
-      background: #0055d4;
-      border-radius: 3px;
-      text-decoration: none !important;
-      color: #fff !important;
-      font-weight: bold;
-      padding: 10px 30px;
-      display: inline-block;
-    }
-
-    .button:hover {
-      background: #111;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: #888;
-    }
-
-    .footer a {
-      color: #888;
-      margin-right: 5px;
-    }
-
-    .gutter {
-      padding: 30px;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-    }
-
-    a {
-      color: #0055d4;
-    }
-
-    a:hover {
-      color: #111;
-    }
-
-    @media screen and (max-width: 600px) {
-      .wrap {
-        max-width: auto;
-      }
-
-      .gutter {
-        padding: 10px;
-      }
-    }
-
-    .footer-icons {
-      padding: 4px !important;
-      width: 24px !important;
-    }
-  </style>
-
-  <body>
-    <div class="gutter" style="padding: 4px">&nbsp;</div>
-    <div class="wrap" style=" background-color: rgb(255, 255, 255); padding: 2px
-    30px 30px 30px; max-width: 525px; margin: 0 auto; border-radius: 5px;
-    font-size: 16px; " >
-      <p>Hey,</p>
-
-      <p>This is to alert you that your email address has been updated to
-      {{.NewEmail}}.</p>
-
-      <p>Please respond if you need any assistance.</p>
-    </div>
-    <br />
-    <div class="footer" style="text-align: center; font-size: 12px; color:
-    rgb(136, 136, 136)" >
-      <div>
-        <a href="https://ente.com" target="_blank" ><img
-        src="https://email-assets.ente.com/ente-2026-green.png" style="width: 100px;
-        padding: 24px" title="Ente" alt="Ente" /></a>
-      </div>
-      <div>
-        <a href="https://fosstodon.org/@ente" target="_blank" ><img
-        src="https://email-assets.ente.com/mastodon-icon.png"
-        class="footer-icons" style="width: 24px; padding: 4px" title="Mastodon"
-        alt="Mastodon" /></a>
-        <a href="https://twitter.com/enteio" target="_blank" ><img
-        src="https://email-assets.ente.com/twitter-icon.png" class="footer-icons"
-        style="width: 24px; padding: 4px" title="Twitter" alt="Twitter" /></a>
-        <a href="https://ente.com/discord" target="_blank" ><img
-        src="https://email-assets.ente.com/discord-icon.png" class="footer-icons"
-        style="width: 24px; padding: 4px" title="Discord" alt="Discord" /></a>
-        <a href="https://github.com/ente" target="_blank" ><img
-        src="https://email-assets.ente.com/github-icon.png" class="footer-icons"
-        style="width: 24px; padding: 4px" title="GitHub" alt="GitHub" /></a>
-
-        <a href="https://www.youtube.com/@entestudio" target="_blank" ><img
-        src="https://email-assets.ente.com/youtube-icon.png" class="footer-icons"
-        style="width: 24px; padding: 4px" title="YouTube" alt="YouTube" /></a>
-      </div>
-      <p>
-        Ente Technologies, Inc.
-        <br /> 1111B S Governors Ave 6032 Dover, DE 19904
-      </p>
-      <br />
-    </div>
-  </body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Seu e-mail foi alterado</title>
+</head>
+<body style="margin:0;padding:0;background:#E9EEF6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E9EEF6"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:14px;overflow:hidden;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#0B1220;">
+<tr><td bgcolor="#0B1220" style="padding:16px 28px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td><img src="cid:orion-logo" width="40" height="40" alt="" style="display:block;border:0;"></td>
+<td style="padding-left:12px;color:#F1F5F9;font-size:20px;font-weight:700;">Orion Auth</td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:26px 28px 28px;">
+<h1 style="margin:0 0 8px;font-size:22px;line-height:28px;">Seu e-mail foi alterado</h1>
+<p style="margin:10px 0;color:#3A4A66;">O e-mail da sua conta do Orion Auth passou a ser <b>{{.NewEmail}}</b>.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr><td style="border-left:4px solid #42C8BC;background:#EFFAF9;padding:12px 14px;font-size:13px;line-height:20px;color:#24403D;"><b>Não foi você?</b> Fale agora com o administrador do seu Orion Auth.</td></tr></table>
+</td></tr>
+<tr><td style="padding:14px 28px;border-top:1px solid #E3E9F3;font-size:11px;color:#67758F;">Mensagem automática do Orion Auth · autentykator.mexcloud.com.br</td></tr>
+</table>
+</td></tr></table>
+</body>
 </html>

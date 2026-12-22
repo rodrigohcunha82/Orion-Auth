@@ -6,7 +6,7 @@ const (
 
 	ChangeEmailOTTTemplate = "ott_change_email.html"
 	EmailChangedTemplate   = "email_changed.html"
-	EmailChangedSubject    = "Email address updated"
+	EmailChangedSubject    = "O e-mail da sua conta foi alterado"
 
 	ChangeEmailOTTPurpose = "change"
 	SignUpOTTPurpose      = "signup"

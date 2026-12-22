@@ -356,7 +356,7 @@ func (c *UserController) UpdateEmail(ctx *gin.Context, userID int64, email strin
 		return stacktrace.Propagate(err, "")
 	}
 	c.touchContactsAfterEmailUpdate(ctx, userID)
-	_ = emailUtil.SendTemplatedEmail([]string{user.Email}, "ente", "team@ente.com",
+	_ = emailUtil.SendTemplatedEmail([]string{user.Email}, "Orion Auth", orionSenderFallback,
 		ente.EmailChangedSubject, ente.EmailChangedTemplate, map[string]any{
 			"NewEmail": email,
 		}, nil)
@@ -534,7 +534,7 @@ func (c *UserController) notifyLogin(ctx *gin.Context, userID int64, app ente.Ap
 			templateData["Device"] = device
 			templateData["IP"] = ip
 		}
-		emailSendErr := emailUtil.SendTemplatedEmail([]string{user.Email}, "Ente", "team@ente.com", emailCtrl.LoginSuccessSubject, emailCtrl.LoginSuccessTemplate, templateData, nil)
+		emailSendErr := emailUtil.SendTemplatedEmail([]string{user.Email}, "Orion Auth", orionSenderFallback, emailCtrl.LoginSuccessSubject, emailCtrl.LoginSuccessTemplate, templateData, nil)
 		if emailSendErr != nil {
 			log.WithError(emailSendErr).Error("Failed to send email")
 		}
@@ -595,6 +595,9 @@ func (c *UserController) finishTokenRevocation(tokens []repo.RevokedToken, err e
 	return nil
 }
 
+// orionSenderFallback só vale sem smtp.email configurado.
+const orionSenderFallback = "nao-responda@autentykator.mexcloud.com.br"
+
 func emailOTT(app ente.App, to string, ott string, purpose string, mobile bool) error {
 	var templateName string
 	if purpose == ente.ChangeEmailOTTPurpose {
@@ -606,8 +609,9 @@ func emailOTT(app ente.App, to string, ott string, purpose string, mobile bool) 
 			templateName = ente.OTTTemplate
 		}
 	}
-	subject := fmt.Sprintf("Verification code: %s", ott)
-	err := emailUtil.SendTemplatedEmail([]string{to}, "Ente", "verify@ente.com",
+	// O código nunca vai no assunto: ele aparece em notificações e registros.
+	subject := "Seu código de verificação do Orion Auth"
+	err := emailUtil.SendTemplatedEmail([]string{to}, "Orion Auth", orionSenderFallback,
 		subject, templateName, map[string]any{
 			"VerificationCode": ott,
 		}, nil)

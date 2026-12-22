@@ -108,7 +108,7 @@ const (
 
 	AccountDeletedEmailTemplate                       = "account_deleted.html"
 	AccountDeletedWithActiveSubscriptionEmailTemplate = "account_deleted_active_sub.html"
-	AccountDeletedEmailSubject                        = "Your Ente account has been deleted"
+	AccountDeletedEmailSubject                        = "Sua conta do Orion Auth foi excluída"
 )
 
 func NewUserController(
@@ -475,7 +475,7 @@ func (c *UserController) NotifyAccountDeletion(userID int64, userEmail string, i
 
 	templateData := make(map[string]any)
 	templateData["AccountRecoveryLink"] = accountRecoveryLink
-	err = email.SendTemplatedEmail([]string{userEmail}, "ente", "team@ente.com",
+	err = email.SendTemplatedEmail([]string{userEmail}, "Orion Auth", orionSenderFallback,
 		AccountDeletedEmailSubject, template, templateData, nil)
 	if err != nil {
 		logrus.WithError(err).Errorf("Failed to send the account deletion email to %s", userEmail)

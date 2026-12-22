@@ -62,7 +62,7 @@ const (
 	ReferralSuccessfulTemplate  = "successful_referral.html"
 	ReferralSuccessfulSubject   = "You've earned 10 GB on Ente! 🎁"
 
-	LoginSuccessSubject  = "New login to your Ente account"
+	LoginSuccessSubject  = "Novo acesso à sua conta Orion Auth"
 	LoginSuccessTemplate = "on_login.html"
 
 	FamilyNudgeSubject    = "Share your Ente Subscription with your Family!"

@@ -1532,14 +1532,6 @@ func setupAndStartCrons(userAuthRepo *repo.UserAuthRepository, collectionLinkRep
 		dataCleanupCtrl.DeleteDataCron()
 	})
 
-	schedule(c, "@every 24h", func() {
-		emailNotificationCtrl.SendStorageLimitExceededMails()
-	})
-
-	scheduleAndRun(c, "@every 1h", func() {
-		emailNotificationCtrl.SendOnboardingMails(timeUtil.Microseconds())
-	})
-
 	scheduleAndRun(c, "@every 1m", func() {
 		deleted, err := userAuthRepo.CleanupOldSRPSessions(context.Background(), srpSessionCleanupBatchSize)
 		if err != nil {
@@ -1549,17 +1541,9 @@ func setupAndStartCrons(userAuthRepo *repo.UserAuthRepository, collectionLinkRep
 		}
 	})
 
-	scheduleAndRun(c, "@every 24h", func() {
-		inactiveUserOrchestrator.ProcessInactiveUsers()
-	})
-
-	scheduleAndRun(c, "@every 24h", func() {
-		emailNotificationCtrl.SendStorageWarningMails()
-	})
-
-	scheduleAndRun(c, "@every 24h", func() {
-		spaceDripController.ProcessSpaceDrips()
-	})
+	// Orion Auth: as campanhas e os avisos de armazenamento e de inatividade do
+	// projeto original não são agendados. Contas de autenticador nunca são
+	// excluídas por inatividade.
 
 	schedule(c, "@every 1m", func() {
 		pushController.SendPushes()

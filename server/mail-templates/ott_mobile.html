@@ -1,235 +1,29 @@
-<!DOCTYPE html>
-<html>
-  <meta content="text/html; charset=utf-8" />
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1, minimum-scale=1"
-  />
-  <style>
-    body {
-      background-color: #f0f1f3;
-      font-family: "Helvetica Neue", "Segoe UI", Helvetica, sans-serif;
-      font-size: 16px;
-      line-height: 27px;
-      margin: 0;
-      color: #444;
-    }
-
-    pre {
-      background: #f4f4f4f4;
-      padding: 2px;
-    }
-
-    table {
-      width: 100%;
-      border: 1px solid #ddd;
-    }
-
-    table td {
-      border-color: #ddd;
-      padding: 5px;
-    }
-
-    .wrap {
-      background-color: #fff;
-      padding: 30px;
-      max-width: auto;
-      margin: 0 auto;
-      border-radius: 5px;
-    }
-
-    .button {
-      background: #0055d4;
-      border-radius: 3px;
-      text-decoration: none !important;
-      color: #fff !important;
-      font-weight: bold;
-      padding: 10px 30px;
-      display: inline-block;
-    }
-
-    .button:hover {
-      background: #111;
-    }
-
-    .footer {
-      text-align: center;
-      font-size: 12px;
-      color: #888;
-    }
-
-    .footer a {
-      color: #888;
-      margin-right: 5px;
-    }
-
-    .gutter {
-      padding: 10px;
-    }
-
-    img {
-      max-width: 100%;
-      height: auto;
-    }
-
-    a {
-      color: #0055d4;
-    }
-
-    a:hover {
-      color: #111;
-    }
-
-    .footer-icons {
-      padding: 4px !important;
-      width: 24px !important;
-    }
-  </style>
-
-  <body>
-    <div class="gutter" style="padding: 4px">&nbsp;</div>
-    <div
-      class="wrap"
-      style="
-        background-color: rgb(255, 255, 255);
-        padding: 30px;
-        max-width: 525px;
-        margin: 0 auto;
-        border-radius: 5px;
-        font-size: 16px;
-      "
-    >
-      <h2 style="text-align: center; margin-bottom: 16px">
-        Verify your email address
-      </h2>
-      <hr style="margin: 32px 0; border: none; border-top: 1px solid #ddd" />
-      <div>
-        <p style="text-align: center">
-          Click on the button to verify your email.
-        </p>
-        <center style="margin: 24px 0">
-          <a
-            href="https://verify.ente.com/?ott={{.VerificationCode}}"
-            style="
-              background-color: #00b33c;
-              border-radius: 3px;
-              text-decoration: none !important;
-              color: #fff !important;
-              font-weight: bold;
-              padding: 8px 30px;
-              display: inline-block;
-              text-align: center;
-            "
-            target="_blank"
-          >
-            Verify email
-          </a>
-        </center>
-        <div
-          style="
-            text-align: center;
-            font-size: 14px;
-            color: #666;
-            margin-top: 32px;
-            margin-bottom: 32px;
-          "
-        >
-          <p> or enter the code manually </p>
-          <center>
-            <div
-              style="
-                background-color: #f6f6f6;
-                border-radius: 6px;
-                color: #787878;
-                display: inline-block;
-                letter-spacing: 3px;
-                padding: 8px 14px;
-                text-align: center;
-                font-size: 16px;
-                font-weight: bold;
-              "
-              target="_blank"
-            >
-              {{.VerificationCode}}
-            </div>
-          </center>
-        </div>
-      </div>
-      <hr
-        style="
-          margin-top: 32px;
-          margin-bottom: 32px;
-          border: none;
-          border-top: 1px solid #ddd;
-        "
-      />
-      <p style="text-align: center; font-size: 14px; color: #666">
-        If you need help, just hit the reply button!
-      </p>
-    </div>
-    <br />
-    <div
-      class="footer"
-      style="text-align: center; font-size: 12px; color: rgb(136, 136, 136)"
-    >
-      <div>
-        <a href="https://ente.com" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/ente-2026-green.png"
-            style="width: 100px; padding: 24px"
-            title="Ente"
-            alt="Ente"
-        /></a>
-      </div>
-      <div>
-        <a href="https://fosstodon.org/@ente" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/mastodon-icon.png"
-            class="footer-icons"
-            style="width: 24px; padding: 4px"
-            title="Mastodon"
-            alt="Mastodon"
-        /></a>
-        <a href="https://twitter.com/enteio" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/twitter-icon.png"
-            class="footer-icons"
-            style="width: 24px; padding: 4px"
-            title="Twitter"
-            alt="Twitter"
-        /></a>
-        <a href="https://ente.com/discord" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/discord-icon.png"
-            class="footer-icons"
-            style="width: 24px; padding: 4px"
-            title="Discord"
-            alt="Discord"
-        /></a>
-        <a href="https://github.com/ente" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/github-icon.png"
-            class="footer-icons"
-            style="width: 24px; padding: 4px"
-            title="GitHub"
-            alt="GitHub"
-        /></a>
-
-        <a href="https://www.youtube.com/@entestudio" target="_blank"
-          ><img
-            src="https://email-assets.ente.com/youtube-icon.png"
-            class="footer-icons"
-            style="width: 24px; padding: 4px"
-            title="YouTube"
-            alt="YouTube"
-        /></a>
-      </div>
-      <p>
-        Ente Technologies, Inc.
-        <br />
-        1111B S Governors Ave 6032 Dover, DE 19904
-      </p>
-      <br />
-    </div>
-  </body>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Confirme seu e-mail</title>
+</head>
+<body style="margin:0;padding:0;background:#E9EEF6;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#E9EEF6"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border-radius:14px;overflow:hidden;font-family:Inter,'Segoe UI',Helvetica,Arial,sans-serif;font-size:15px;line-height:23px;color:#0B1220;">
+<tr><td bgcolor="#0B1220" style="padding:16px 28px;">
+<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+<td><img src="cid:orion-logo" width="40" height="40" alt="" style="display:block;border:0;"></td>
+<td style="padding-left:12px;color:#F1F5F9;font-size:20px;font-weight:700;">Orion Auth</td>
+</tr></table>
+</td></tr>
+<tr><td style="padding:26px 28px 28px;">
+<h1 style="margin:0 0 8px;font-size:22px;line-height:28px;">Confirme seu e-mail</h1>
+<p style="margin:10px 0;color:#3A4A66;">Use o código abaixo para continuar no Orion Auth:</p>
+<div style="margin:18px 0;padding:16px;text-align:center;background:#EEF3FF;border:1px solid #C9D8FF;border-radius:12px;font-family:'JetBrains Mono',Consolas,'Courier New',monospace;font-size:36px;line-height:44px;letter-spacing:6px;color:#1D3F94;">{{.VerificationCode}}</div>
+<p style="margin:10px 0;color:#3A4A66;">Digite o código na tela em que ele foi solicitado. Não o compartilhe com ninguém.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;"><tr><td style="border-left:4px solid #42C8BC;background:#EFFAF9;padding:12px 14px;font-size:13px;line-height:20px;color:#24403D;"><b>Não foi você?</b> Ignore esta mensagem. Se os códigos continuarem chegando sem que você peça, altere a sua senha.</td></tr></table>
+</td></tr>
+<tr><td style="padding:14px 28px;border-top:1px solid #E3E9F3;font-size:11px;color:#67758F;">Mensagem automática do Orion Auth · autentykator.mexcloud.com.br</td></tr>
+</table>
+</td></tr></table>
+</body>
 </html>

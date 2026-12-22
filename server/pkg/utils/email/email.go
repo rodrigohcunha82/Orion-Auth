@@ -95,6 +95,21 @@ func buildHTMLMIMEPart(htmlBody string) (string, error) {
 		encodedBody.String() + "\n", nil
 }
 
+func buildTextMIMEPart(text string) (string, error) {
+	var encodedBody bytes.Buffer
+	writer := quotedprintable.NewWriter(&encodedBody)
+	if _, err := writer.Write([]byte(text)); err != nil {
+		return "", err
+	}
+	if err := writer.Close(); err != nil {
+		return "", err
+	}
+
+	return "Content-Type: text/plain; charset=utf-8\n" +
+		"Content-Transfer-Encoding: quoted-printable\n\n" +
+		encodedBody.String() + "\n", nil
+}
+
 func Send(toEmails []string, fromName string, fromEmail string, subject string, htmlBody string, inlineImages []map[string]any) error {
 	if len(toEmails) == 0 {
 		return ente.ErrBadRequest
@@ -159,7 +174,20 @@ func sendViaSMTP(toEmails []string, fromName string, fromEmail string, subject s
 		return stacktrace.Propagate(err, "failed to encode html body")
 	}
 
-	emailMessage = header + htmlContent
+	textContent, err := buildTextMIMEPart(plainText(htmlBody))
+	if err != nil {
+		return stacktrace.Propagate(err, "failed to encode text body")
+	}
+	if strings.Contains(htmlBody, "cid:"+orionLogoCID) {
+		inlineImages = append(slices.Clone(inlineImages), orionLogoImage())
+	}
+
+	altBoundary := rand.Text()
+	emailMessage = header +
+		"Content-Type: multipart/alternative; boundary=" + altBoundary + "\n\n" +
+		"--" + altBoundary + "\n" + textContent +
+		"--" + altBoundary + "\n" + htmlContent +
+		"--" + altBoundary + "--\n"
 
 	if inlineImages == nil {
 		emailMessage += "--" + boundary + "--"
@@ -303,6 +331,9 @@ func sendWithClient(client *smtp.Client, auth smtp.Auth, from string, to []strin
 }
 
 func SendTemplatedEmail(to []string, fromName string, fromEmail string, subject string, templateName string, templateData map[string]any, inlineImages []map[string]any) error {
+	if !orionTemplates[templateName] {
+		return stacktrace.NewError("modelo sem identidade Orion Auth, envio bloqueado: %s", templateName)
+	}
 	body, err := getMailBody(templateName, templateData)
 	if err != nil {
 		return stacktrace.Propagate(err, "")
@@ -312,6 +343,9 @@ func SendTemplatedEmail(to []string, fromName string, fromEmail string, subject 
 }
 
 func SendTemplatedEmailV2(to []string, fromName string, fromEmail string, subject string, baseTemplate, templateName string, templateData map[string]any, inlineImages []map[string]any) error {
+	if !orionTemplates[templateName] {
+		return stacktrace.NewError("modelo sem identidade Orion Auth, envio bloqueado: %s", templateName)
+	}
 	body, err := getMailBodyWithBase(baseTemplate, templateName, templateData)
 	if err != nil {
 		return stacktrace.Propagate(err, "")
