@@ -16,6 +16,7 @@ Interface web baseada em `web/apps/auth` (Ente Auth) com a identidade Orion Auth
 | Backup criptografado | formato de exportação v1 (Argon2id + XChaCha20-Poly1305), o mesmo do Android |
 | Restauração sem servidor | página `/restore`: abre o backup no navegador, sem login e sem API (a página precisa já estar carregada ou ser servida por um servidor web) |
 | Sessões ativas e senha | |
+| Ícones por serviço | mesmo catálogo do Android (`public/icons.json`, gerado no build, baixado inteiro); escolha manual ou imagem própria |
 
 ## Bloqueio automático
 

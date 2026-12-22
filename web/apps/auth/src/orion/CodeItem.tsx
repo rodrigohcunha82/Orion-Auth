@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import React, { useState } from "react";
 import { rawDisplay, tagsOf } from "./otp";
+import { ServiceIcon } from "./ServiceIcon";
 import { mono, panel, plainButton } from "./ui";
 
 export type ViewMode = "grid" | "list" | "compact";
@@ -33,46 +34,6 @@ interface Props {
     onCopy: (otp: string) => void;
     onToggleFavorite?: () => void;
 }
-
-const colors = ["#3A6EA8", "#B0493C", "#3B4A66", "#9A6A1F", "#8A4A2A", "#2E7D68", "#6B4FA8"];
-
-export const Avatar: React.FC<{ name: string; size: number; image?: string }> = ({
-    name,
-    size,
-    image,
-}) => {
-    let hash = 0;
-    for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) | 0;
-    // Imagem própria gravada pelo Android (PNG em base64 URL).
-    if (image && /^[A-Za-z0-9_=-]+$/.test(image))
-        return (
-            <Box
-                component="img"
-                alt=""
-                src={`data:image/png;base64,${image.replaceAll("-", "+").replaceAll("_", "/")}`}
-                sx={{ width: size, height: size, flexShrink: 0, borderRadius: `${size / 3.6}px` }}
-            />
-        );
-    return (
-        <Box
-            aria-hidden
-            sx={{
-                width: size,
-                height: size,
-                flexShrink: 0,
-                borderRadius: `${size / 3.6}px`,
-                display: "grid",
-                placeItems: "center",
-                backgroundColor: colors[Math.abs(hash) % colors.length],
-                color: "#fff",
-                fontWeight: 700,
-                fontSize: size * 0.42,
-            }}
-        >
-            {(name.trim()[0] ?? "?").toUpperCase()}
-        </Box>
-    );
-};
 
 const Ring: React.FC<{ code: Code; now: number; size: number }> = ({ code, now, size }) => {
     if (code.type == "hotp") return null;
@@ -137,11 +98,12 @@ export const CodeItem: React.FC<Props> = ({
     const favorite = !!code.codeDisplay?.pinned;
 
     const display = rawDisplay(code.uriString);
+    const text = (v: unknown) => (typeof v == "string" ? v : undefined);
 
     const identity = (
         <>
-            <Avatar name={name} size={view == "compact" ? 26 : 36}
-                image={display.iconSrc == "orionImage" && typeof display.iconID == "string" ? display.iconID : undefined} />
+            <ServiceIcon name={name} size={view == "compact" ? 26 : 36}
+                iconSrc={text(display.iconSrc)} iconID={text(display.iconID)} />
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography noWrap sx={{ fontWeight: 600, fontSize: 14 }}>
                     {name}

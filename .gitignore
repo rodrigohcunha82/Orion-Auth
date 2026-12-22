@@ -18,3 +18,6 @@ mobile/apps/auth/android/app/src/orionlab/res/raw/
 # Orion Auth: estado e segredos de homologação, e artefatos gerados
 /lab/
 /dist/
+
+# Gerado no build a partir do catálogo de ícones
+/web/apps/auth/public/icons.json

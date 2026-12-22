@@ -10,6 +10,14 @@ ARG CADDY_IMAGE=caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faef
 
 FROM ${NODE_IMAGE} AS node
 
+# Simple Icons na mesma revisão usada pelo aplicativo Android.
+FROM ${RUST_IMAGE} AS simple-icons
+ARG SIMPLE_ICONS_SHA=6dcfdc2f58f6150d7b097b5cab158d27413f6366
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git \
+ && git init -q /si && cd /si \
+ && git fetch -q --depth 1 https://github.com/simple-icons/simple-icons.git ${SIMPLE_ICONS_SHA} \
+ && git checkout -q FETCH_HEAD
+
 FROM ${RUST_IMAGE} AS build
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
@@ -30,6 +38,10 @@ ENV NEXT_PUBLIC_ENTE_ENDPOINT=${ORION_API_PLACEHOLDER} \
     NEXT_PUBLIC_ORION_DEFAULT_LOCALE=pt-BR \
     NEXT_PUBLIC_ORION_AUTOLOCK_MINUTES=5 \
     NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=simple-icons /si /icons/simple
+COPY mobile/apps/auth/assets/custom-icons /icons/custom
+RUN node apps/auth/scripts/build-icon-catalog.mjs /icons/simple /icons/custom
 
 RUN npm ci && npm run build:auth
 

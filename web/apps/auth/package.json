@@ -3,6 +3,7 @@
     "version": "0.0.0",
     "private": true,
     "scripts": {
+        "icons": "node scripts/build-icon-catalog.mjs ../../../mobile/apps/auth/assets/simple-icons ../../../mobile/apps/auth/assets/custom-icons",
         "test": "vitest --run"
     },
     "dependencies": {

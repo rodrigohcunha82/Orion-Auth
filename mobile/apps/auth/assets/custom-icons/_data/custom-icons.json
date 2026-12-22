@@ -118,7 +118,13 @@
     },
     {
       "title": "Amazon",
-      "hex": "FF9900"
+      "hex": "FF9900",
+      "altNames": [
+        "AWS",
+        "Amazon Web Services",
+        "AWS Console",
+        "Amazon AWS"
+      ]
     },
     {
       "title": "Amica",
@@ -194,7 +200,7 @@
       "title": "Aternos",
       "slug": "aternos"
     },
-	{
+    {
       "title": "audiofire"
     },
     {
@@ -623,7 +629,10 @@
       "title": "CloudAMQP"
     },
     {
-      "title": "Cloudflare"
+      "title": "Cloudflare",
+      "altNames": [
+        "Cloudflare Dashboard"
+      ]
     },
     {
       "title": "ClouDNS"
@@ -823,10 +832,10 @@
       "title": "DeepSeek",
       "slug": "deepseek"
     },
-	{
-	  "title": "Defence Housing Australia",
-	  "slug": "defencehousingaustralia"
-	},
+    {
+      "title": "Defence Housing Australia",
+      "slug": "defencehousingaustralia"
+    },
     {
       "title": "DEGIRO"
     },
@@ -852,7 +861,7 @@
       "slug": "deutschepost",
       "hex": "ffcc00"
     },
-	{
+    {
       "title": "Dex",
       "slug": "dexidp",
       "altNames": [
@@ -1086,7 +1095,11 @@
     },
     {
       "title": "Facebook",
-      "fill": true
+      "fill": true,
+      "altNames": [
+        "Meta",
+        "Facebook Business"
+      ]
     },
     {
       "title": "Fanatical",
@@ -1217,7 +1230,10 @@
     },
     {
       "title": "GitHub",
-      "hex": "181717"
+      "hex": "181717",
+      "altNames": [
+        "GitHub Enterprise"
+      ]
     },
     {
       "title": "GitLab"
@@ -1242,7 +1258,11 @@
       ]
     },
     {
-      "title": "Google"
+      "title": "Google",
+      "altNames": [
+        "Google Workspace",
+        "Google Cloud Console"
+      ]
     },
     {
       "title": "Gosuslugi",
@@ -1888,11 +1908,28 @@
       "title": "MEXC"
     },
     {
-      "title": "microsoft"
+      "title": "microsoft",
+      "altNames": [
+        "Azure",
+        "Microsoft Azure",
+        "Azure AD",
+        "Azure DevOps",
+        "Entra",
+        "Entra ID",
+        "Microsoft Entra",
+        "Outlook",
+        "Hotmail",
+        "Live"
+      ]
     },
     {
       "title": "Microsoft 365",
-      "slug": "microsoft365"
+      "slug": "microsoft365",
+      "altNames": [
+        "Office 365",
+        "O365",
+        "Exchange Online"
+      ]
     },
     {
       "title": "Migros"
@@ -2335,7 +2372,7 @@
       "title": "Phazil",
       "fill": true
     },
-	{
+    {
       "title": "PiKVM",
       "fill": true
     },
@@ -2638,7 +2675,7 @@
       "title": "Rockstar Games",
       "slug": "rockstar_games"
     },
-	{
+    {
       "title": "roombeats",
       "fill": true
     },
@@ -2802,7 +2839,10 @@
       "title": "SoFi",
       "slug": "sofi",
       "hex": "00A2C7",
-      "altNames": ["SoFi Bank", "Social Finance"]
+      "altNames": [
+        "SoFi Bank",
+        "Social Finance"
+      ]
     },
     {
       "title": "Sony",

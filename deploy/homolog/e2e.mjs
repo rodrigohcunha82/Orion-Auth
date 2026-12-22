@@ -102,6 +102,8 @@ const origins = new Set(), csp = [], bodies = [];
 p.on("request", (r) => { origins.add(new URL(r.url()).origin); if (r.url().startsWith(API)) bodies.push((r.postData() ?? "") + r.url()); });
 p.on("console", (m) => { if (/Content Security/i.test(m.text())) csp.push(m.text()); });
 p.on("dialog", (d) => d.accept());
+const iconRequests = new Set();
+p.on("request", (r) => { const u = new URL(r.url()); if (/icon/i.test(u.pathname)) iconRequests.add(u.pathname); });
 const shot = (n) => p.screenshot({ path: path.join(OUT, n + ".png") });
 const text = () => p.innerText("body");
 const visible = async (t) => p.getByText(t, { exact: true }).first().waitFor({ timeout: 15000 }).then(() => true, () => false);
@@ -138,6 +140,32 @@ await save();
 rec("cadastro manual", await visible("Manual"));
 let item = await find("Manual");
 rec("gravado cifrado e legível por outro dispositivo", item && item.uri.includes("secret=JBSWY3DPEHPK3PXP"));
+
+// Ícones por serviço, sem pedidos por serviço ao servidor
+const before3b = (await remote()).items.length;
+for (const [name, secret] of [["GitHub", "JBSWY3DPEHPK3PXP"], ["AWS", "GEZDGNBVGY3TQOJQ"], ["Azure", "MFRGGZDFMZTWQ2LK"]]) {
+  await add();
+  await p.getByLabel("Serviço").fill(name);
+  await p.getByLabel("Chave secreta", { exact: true }).fill(secret);
+  await save();
+}
+await sleep(1500);
+const painted = (name) => p.locator("article", { has: p.getByText(name, { exact: true }) }).locator("img, span[style*=mask]").count();
+rec("ícones de GitHub, AWS e Azure", (await painted("GitHub")) && (await painted("AWS")) && (await painted("Azure")) && !(await painted("Manual")));
+await shot("02b-icones");
+for (const name of ["GitHub", "AWS", "Azure"]) {
+  await menu(name, "Excluir");
+  await p.getByRole("button", { name: "Mover para a lixeira" }).click();
+  await sleep(1500);
+}
+await p.getByRole("button", { name: "Lixeira" }).click();
+for (const name of ["GitHub", "AWS", "Azure"]) {
+  await menu(name, "Excluir definitivamente");
+  await p.getByRole("button", { name: "Excluir", exact: true }).click();
+  await sleep(1500);
+}
+await p.getByRole("button", { name: "Todos" }).click();
+rec("itens de ícone removidos", (await remote()).items.length === before3b);
 
 // 4. Imagem e câmera
 await add();
@@ -265,6 +293,7 @@ rec("desbloqueio com a senha e dados persistidos", await visible("Manual"));
 const secrets = ["JBSWY3DPEHPK3PXP", SECRET_IMG, SECRET_CAM, "otpauth"];
 rec("nenhuma chave em texto claro enviada à API", !bodies.some((b) => secrets.some((s) => b.includes(s))));
 rec("só origens locais contatadas", [...origins].every((o) => [WEB, API, "null"].includes(o) || o.startsWith("data")), JSON.stringify([...origins]));
+rec("catálogo de ícones em um único arquivo", iconRequests.size === 1 && iconRequests.has("/icons.json"), JSON.stringify([...iconRequests]));
 rec("sem violação de CSP", !csp.length, csp[0]);
 await browser.close();
 const failed = results.filter((r) => !r.ok).length;

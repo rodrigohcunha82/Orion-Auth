@@ -19,6 +19,7 @@ import {
     ToggleButtonGroup,
 } from "@mui/material";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { IconPicker } from "./IconPicker";
 import { codeToDraft, draftError, emptyDraft, type CodeDraft } from "./otp";
 import { decodeQR, decodeQRFile } from "./qr";
 import { dialogPaper, plainButton, primaryButton } from "./ui";
@@ -126,6 +127,8 @@ export const EditorDialog: React.FC<Props> = ({ title, initial, source, onClose,
                     {mode == "manual" && (
                         <>
                             <TextField label="Serviço" value={draft.issuer} onChange={(e) => set("issuer", e.target.value)} />
+                            <IconPicker name={draft.issuer} iconSrc={draft.iconSrc} iconID={draft.iconID}
+                                onChange={(iconSrc, iconID) => setDraft((d) => ({ ...d, iconSrc, iconID }))} />
                             <TextField label="Conta" value={draft.account} onChange={(e) => set("account", e.target.value)} />
                             <TextField
                                 label="Chave secreta"

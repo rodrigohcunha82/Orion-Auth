@@ -18,6 +18,9 @@ export interface CodeDraft {
     tags: string[];
     note: string;
     pinned: boolean;
+    /** Como no Android: "ente" e vazio significam ícone automático. */
+    iconSrc: string;
+    iconID: string;
 }
 
 export const emptyDraft = (): CodeDraft => ({
@@ -31,6 +34,8 @@ export const emptyDraft = (): CodeDraft => ({
     tags: [],
     note: "",
     pinned: false,
+    iconSrc: "ente",
+    iconID: "",
 });
 
 export const normalizeSecret = (s: string) =>
@@ -125,9 +130,19 @@ export const draftToURI = (d: CodeDraft, previous?: string) =>
             pinned: d.pinned,
             tags: d.tags,
             note: d.note,
+            iconSrc: d.iconSrc,
+            iconID: d.iconID,
         },
         previous,
     );
+
+const iconOf = (code: Code) => {
+    const { iconSrc, iconID } = rawDisplay(code.uriString);
+    return {
+        iconSrc: typeof iconSrc == "string" ? iconSrc : "ente",
+        iconID: typeof iconID == "string" ? iconID : "",
+    };
+};
 
 export const codeToDraft = (code: Code): CodeDraft => ({
     type: code.type,
@@ -141,6 +156,7 @@ export const codeToDraft = (code: Code): CodeDraft => ({
     tags: tagsOf(code),
     note: code.codeDisplay?.note ?? "",
     pinned: !!code.codeDisplay?.pinned,
+    ...iconOf(code),
 });
 
 /** A mesma URI com alguns campos de exibição alterados. */
