@@ -11,6 +11,7 @@ import {
 } from "@mui/material";
 import React, { useState } from "react";
 import { encryptBackup, isEncryptedBackup, minBackupPassword, readBackup } from "./backup";
+import { isLastPassCsv, lastPassURIs } from "./lastpass";
 import { dialogPaper, plainButton, primaryButton } from "./ui";
 
 interface Props {
@@ -36,6 +37,23 @@ export const TransferDialog: React.FC<Props> = ({ uris, onImport, onClose }) => 
             setMessage({ ok: false, text: e instanceof Error ? e.message : String(e) });
         }
         setBusy(false);
+    };
+
+    const importFile = async (text: string) => {
+        if (isLastPassCsv(text)) {
+            const { uris: found, invalid } = lastPassURIs(text);
+            if (!found.length)
+                throw new Error(
+                    "Este arquivo do LastPass não tem nenhum código 2FA (coluna totp vazia). " +
+                        "Os códigos ficam no LastPass Authenticator: exporte por lá e importe o arquivo no aplicativo Android.",
+                );
+            const result = await onImport(found);
+            return `${result}${invalid ? ` ${invalid} com chave inválida foram ignorados.` : ""} Apague o CSV: ele contém suas senhas.`;
+        }
+        const found = await readBackup(text, importPassword);
+        if (!found.length)
+            throw new Error("Nenhum código foi reconhecido neste arquivo.");
+        return onImport(found);
     };
 
     const exportFile = () =>
@@ -68,7 +86,7 @@ export const TransferDialog: React.FC<Props> = ({ uris, onImport, onClose }) => 
                     <Typography sx={{ fontWeight: 600, mt: 2 }}>Importar</Typography>
                     <Button component="label" sx={plainButton}>
                         {file?.name ?? "Escolher arquivo"}
-                        <input hidden type="file" accept=".json,.txt"
+                        <input hidden type="file" accept=".json,.txt,.csv"
                             onChange={(e) => {
                                 const f = e.target.files?.[0];
                                 if (f) void f.text().then((text) => setFile({ name: f.name, text }));
@@ -79,7 +97,7 @@ export const TransferDialog: React.FC<Props> = ({ uris, onImport, onClose }) => 
                             value={importPassword} onChange={(e) => setImportPassword(e.target.value)} />
                     )}
                     <Button sx={primaryButton} disabled={busy || !file}
-                        onClick={() => void run(async () => onImport(await readBackup(file!.text, importPassword)))}>
+                        onClick={() => void run(() => importFile(file!.text))}>
                         {busy ? "Aguarde…" : "Importar"}
                     </Button>
                 </Stack>
