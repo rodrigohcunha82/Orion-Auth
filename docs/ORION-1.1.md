@@ -45,6 +45,13 @@ Entrada na Web com tudo ligado: e-mail e senha, código por e-mail, código TOTP
 
 O bloqueio do app usa o desbloqueio do Android. O rosto só é aceito quando o aparelho o oferece aos apps como biometria segura.
 
+## Menus, temas e importação
+
+- **Android:** "Excluir conta" isolado, com duas confirmações antes da tela final; explicações nos itens de Dados; "Chave de acesso" (que abria o site do Ente) virou "Segurança na Web"; links, rodapé, avaliação e produtos do Ente removidos; Suporte só exporta os registros; tema claro cinza-azulado e, no escuro, azul, verde diamante, roxo ou dourado.
+- **Web, CSV do LastPass:** só os códigos da coluna `totp` são importados. Senhas e notas não são lidas. O arquivo contém as senhas em texto puro: apague-o depois.
+- **LastPass Authenticator:** o JSON dele é importado pelo aplicativo Android.
+- **Microsoft Authenticator:** não exporta códigos; é preciso cadastrar o 2FA de novo em cada serviço.
+
 ## Implantação
 
 Implantado em 22/12/2026, com autorização a cada etapa. Ramo ainda não mesclado.
@@ -54,6 +61,9 @@ Implantado em 22/12/2026, com autorização a cada etapa. Ramo ainda não mescla
 | 1.1.0 (API e Web) | Base da 1.1 | Migrações 177, 178 e 179 |
 | 1.1.1 (Web) | Opções de segurança | Sem mudança |
 | 1.1.2 (API e Web) | Senha antes do código por e-mail | Sem mudança |
+| 1.1.3 (Web) | Sair numa aba encerra as outras | Sem mudança |
+| 1.1.4 (API e Web) | O 2FA da conta aparece como "Orion Auth", com ícone próprio | Sem mudança |
+| 1.1.5 (Web) | Importação do CSV do LastPass | Sem mudança |
 
 O cadastro de contas novas está desativado no servidor. Antes de cada troca da API foi feita cópia do banco; só a primeira teve a restauração testada.
 
@@ -64,7 +74,7 @@ docker build --build-arg GIT_COMMIT=<commit> -t orion-auth-api:<versão> server
 docker build -t orion-auth-web:<versão> -f deploy/web/Dockerfile .
 ```
 
-Android: `scripts\orion\build-android.ps1 -Mode build` (ver [ANDROID-BUILD.md](ANDROID-BUILD.md)). O APK de produção é `br.com.orion.auth` 1.1.0, versionCode 5.
+Android: `scripts\orion\build-android.ps1 -Mode build` (ver [ANDROID-BUILD.md](ANDROID-BUILD.md)). O APK de produção é `br.com.orion.auth` 1.1.0, versionCode 7.
 
 ## Reversão
 
@@ -73,8 +83,8 @@ Android: `scripts\orion\build-android.ps1 -Mode build` (ver [ANDROID-BUILD.md](A
 
 ## Testes
 
-- `node deploy/homolog/e2e.mjs`: 45 verificações em navegador real, incluindo as três camadas.
-- Android: análise e 288 testes (`build-android.ps1 -Mode test`), antes de um ajuste na ordem de dois imports.
+- `node deploy/homolog/e2e.mjs`: 46 verificações em navegador real, incluindo as três camadas.
+- Android: 290 testes passam (`build-android.ps1 -Mode test`); a análise aponta só um aviso de API obsoleta.
 - Servidor: pacotes `pkg/controller/user`, `pkg/repo` e `pkg/api` passam nos testes de login, SRP e 2FA. `TestProcessInactiveUsersWarn2mIntegration` falha também sem as mudanças de entrada. A bateria completa não foi concluída: parte dela depende de armazenamento de arquivos que o ambiente de teste não tinha.
 
 ## Pendências

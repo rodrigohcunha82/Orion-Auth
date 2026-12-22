@@ -62,7 +62,7 @@ Container: imagens fixadas por digest, usuário 10001, `read_only`, `cap_drop AL
 
 ## Testes (dados fictícios)
 
-- `deploy/homolog/e2e.mjs`: navegador real (Edge) contra a pilha local de `deploy/homolog` — 45 verificações, incluindo as três camadas de entrada, além de e-mail, cadastro pelos três métodos (câmera com vídeo simulado), conflito, backup, restauração com a API bloqueada e ausência de segredos em texto claro nas requisições.
+- `deploy/homolog/e2e.mjs`: navegador real (Edge) contra a pilha local de `deploy/homolog` — 46 verificações, incluindo as três camadas de entrada, além de e-mail, cadastro pelos três métodos (câmera com vídeo simulado), conflito, backup, restauração com a API bloqueada e ausência de segredos em texto claro nas requisições.
 - `npm test`: 16 passam; 8 de `tests/extension-cache.test.ts` (extensão de navegador) falham com o Node 22 da imagem de build, inclusive sem as mudanças da 1.1.
 
 Executar:
