@@ -367,6 +367,21 @@ rec("verificação por e-mail desativada com a senha", await p.getByRole("button
 await p.getByRole("button", { name: "Fechar" }).click();
 
 
+// 12. Sair numa aba encerra as outras: nenhum código fica na tela
+const other = await ctx.newPage();
+await other.goto(WEB + "/");
+const otherPw = other.locator("input[type=password]").first();
+await otherPw.waitFor({ timeout: 30000 });
+await otherPw.fill(PASS);
+await otherPw.press("Enter");
+await other.getByText("Manual", { exact: true }).waitFor({ timeout: 90000 });
+await p.getByRole("button", { name: "Configurações" }).click();
+await p.getByRole("button", { name: "Sair da conta" }).click();
+await p.waitForURL(/login/, { timeout: 30000 });
+const left = await other.waitForURL(/login/, { timeout: 15000 }).then(() => true, () => false);
+rec("sair numa aba encerra as outras e tira os códigos da tela", left && !(await other.getByText("Manual", { exact: true }).count()));
+await other.close();
+
 const secrets = ["JBSWY3DPEHPK3PXP", SECRET_IMG, SECRET_CAM, "otpauth"];
 rec("nenhuma chave em texto claro enviada à API", !bodies.some((b) => secrets.some((s) => b.includes(s))));
 rec("só origens locais contatadas", [...origins].every((o) => [WEB, API, "null"].includes(o) || o.startsWith("data")), JSON.stringify([...origins]));
