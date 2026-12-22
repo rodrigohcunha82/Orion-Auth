@@ -41,6 +41,18 @@ Cria uma stack temporária `orion-restore-*` (sem portas publicadas, registro fe
 **Evidência (ambiente local de teste, dados fictícios):**
 `{"mode":"test","status":"OK","detail":"restore isolado validado: 87 tabelas com contagens identicas, users=6, api healthy sobre dados restaurados"}`; backup adulterado (1 byte alterado) foi rejeitado pelo HMAC. Isto valida o procedimento; **o restore a partir de um backup do MEXFS02 ainda deve ser executado após a implantação.**
 
+**Teste de 2026-12-22 (stack descartável local, imagem `orion-auth-api:1.1`, dados fictícios):** `tests/run-tests.sh` com 40 PASS, 0 FAIL, 2 SKIP (reboot real e ACME); restore isolado com 88 tabelas de contagens idênticas, 1 usuário, API saudável. O servidor deste fork não escreve o código de e-mail no log, então os testes de cadastro só passam com `internal.hardcoded-ott` (`@example.invalid`) acrescentado ao `museum.yaml` de uma **cópia descartável**. Nunca configure isso em produção.
+
+## Cópia fora do servidor (`scripts/orion/Pull-Backup.ps1`)
+
+O computador de destino busca o backup cifrado mais recente por SSH e confere o SHA-256 de cada arquivo. O servidor não recebe credencial alguma desse computador.
+
+```powershell
+.\scripts\orion\Pull-Backup.ps1 -Server usuario@servidor -Destination E:\Backups\orion
+```
+
+Requer acesso SSH por chave. Testado somente com `ssh`/`scp` simulados; **ainda não executado contra o MEXFS02**. A passphrase fica em um gerenciador de senhas, nunca na mesma pasta das cópias.
+
 ## Recuperação de desastre (produção)
 
 ```bash
