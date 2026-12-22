@@ -24,6 +24,8 @@
 	}
 	@static path /_next/static/*
 	header @static Cache-Control "public, max-age=31536000, immutable"
+	# Catálogo de ícones (igual para todos): o navegador guarda e só revalida.
+	header /icons.json Cache-Control "no-cache"
 
 	respond /healthz 200
 }
