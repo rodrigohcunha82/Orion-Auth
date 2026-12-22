@@ -6,3 +6,11 @@
 CLAUDE.local.md
 
 node_modules/
+
+# Orion: never commit signing material
+*.jks
+*.keystore
+orion-passwords*
+
+# Orion LAB: CA copiada em build (publica, mas nao versionada aqui)
+mobile/apps/auth/android/app/src/orionlab/res/raw/

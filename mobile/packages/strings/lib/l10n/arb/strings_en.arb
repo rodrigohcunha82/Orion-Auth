@@ -424,9 +424,9 @@
       }
     }
   },
-  "authStartupErrorMessage": "Ente Auth ran into an error while starting up. Please try again, or copy the error details and send them to support@ente.com if the problem continues.",
-  "authStartupErrorTitle": "Couldn't start Ente Auth",
-  "authStartupKeyringErrorMessage": "Ente Auth couldn't access your system keyring. Unlock or start your keyring service (such as GNOME Keyring or KWallet), or check whichever app provides your desktop secret service, then try again.",
+  "authStartupErrorMessage": "Orion Auth ran into an error while starting up. Please try again, or copy the error details and send them to support@ente.com if the problem continues.",
+  "authStartupErrorTitle": "Couldn't start Orion Auth",
+  "authStartupKeyringErrorMessage": "Orion Auth couldn't access your system keyring. Unlock or start your keyring service (such as GNOME Keyring or KWallet), or check whichever app provides your desktop secret service, then try again.",
   "authStartupRetryFailed": "Still couldn't start. Please try again.",
   "authToChangeEmailVerificationSetting": "Please authenticate to change email verification",
   "authToChangeLockscreenSetting": "Please authenticate to change lockscreen setting",
@@ -791,7 +791,7 @@
       }
     }
   },
-  "confirmDeleteAccountAcrossApps": "I understand this deletes my data across Ente Photos, Ente Auth, and Ente Locker.",
+  "confirmDeleteAccountAcrossApps": "I understand this deletes my data across Ente Photos, Orion Auth, and Ente Locker.",
   "@confirmDeleteAccountAcrossApps": {
     "description": "Checkbox label for final account deletion confirmation"
   },
@@ -1415,7 +1415,7 @@
       }
     }
   },
-  "emailVerificationEnableWarning": "To avoid getting locked out of your account, be sure to store a copy of your email 2FA outside of Ente Auth before enabling email verification.",
+  "emailVerificationEnableWarning": "To avoid getting locked out of your account, be sure to store a copy of your email 2FA outside of Orion Auth before enabling email verification.",
   "emailVerificationToggle": "Email verification",
   "emailYourLogs": "Email your logs",
   "@emailYourLogs": {
@@ -1450,7 +1450,7 @@
     "description": "Success message when endpoint is updated"
   },
   "ente": "Ente",
-  "enteAuth": "Ente Auth",
+  "enteAuth": "Orion Auth",
   "@enteAuth": {
     "description": "Product name"
   },
@@ -3024,7 +3024,7 @@
   "offlineHomeSignupBannerAction": "Back up now",
   "offlineHomeSignupBannerDescription": "Encrypted backups across 2 locations to keep your memories safe.",
   "offlineHomeSignupBannerTitle": "Protect your memories forever",
-  "offlineKeyUnavailableMessage": "Ente Auth cannot access the key for your offline codes.",
+  "offlineKeyUnavailableMessage": "Orion Auth cannot access the key for your offline codes.",
   "offlineModeWarning": "You have chosen to proceed without backups. Please take manual backups to make sure your codes are safe.",
   "offlineNameFaceBannerSubtitle": "Sign up to tag them and easily find their photos later.",
   "offlineNameFaceBannerTitle": "Give this face a name",
@@ -3039,7 +3039,7 @@
     "description": "The text displayed above folders/albums stored on device",
     "type": "text"
   },
-  "oneAccountAcrossEnteApps": "You have one account across Ente Photos, Ente Auth, and Ente Locker.",
+  "oneAccountAcrossEnteApps": "You have one account across Ente Photos, Orion Auth, and Ente Locker.",
   "@oneAccountAcrossEnteApps": {
     "description": "Explains that account deletion affects all Ente apps"
   },

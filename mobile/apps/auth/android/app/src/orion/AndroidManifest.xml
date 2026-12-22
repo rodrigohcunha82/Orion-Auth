@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Orion Auth overlay (flavor "orion"). Mantem o nucleo do Ente Auth
+         intacto e aplica apenas: marca, sem telemetria, sem trafego HTTP em
+         claro e sem declaracoes de asset links de terceiros. -->
+    <application
+        android:label="Orion Auth"
+        android:usesCleartextTraffic="false"
+        tools:replace="android:label,android:usesCleartextTraffic">
+
+        <!-- Launcher: apenas os activity-alias (mesmo padrao do upstream). -->
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER" tools:node="remove"/>
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".QuickTileService"
+            android:label="Orion Auth"
+            tools:replace="android:label" />
+
+        <!-- Sem DSN do Sentry do Ente: nenhum relatorio de falhas e enviado. -->
+        <meta-data android:name="io.sentry.dsn" tools:node="remove" />
+    </application>
+</manifest>

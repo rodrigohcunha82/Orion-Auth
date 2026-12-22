@@ -6,6 +6,7 @@ import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/events/multi_select_action_requested_event.dart';
 import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/onboarding/view/setup_enter_secret_key_page.dart';
+import 'package:ente_auth/orion/clipboard_guard.dart';
 import 'package:ente_auth/services/local_backup_service.dart';
 import 'package:ente_auth/services/preference_service.dart';
 import 'package:ente_auth/store/code_display_store.dart';
@@ -1002,6 +1003,7 @@ class _CodeWidgetState extends State<CodeWidget> {
         .shouldMinimizeOnCopy();
 
     await Clipboard.setData(ClipboardData(text: content));
+    scheduleClipboardClear(content); // ORION PATCH: limpeza automatica
     if (!mounted) return;
     showToast(context, confirmationMessage);
     if (Platform.isAndroid && shouldMinimizeOnCopy) {

@@ -38,6 +38,8 @@ android {
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
         fdroid.java.srcDirs += 'src/noPlay/kotlin'
+        orion.java.srcDirs += 'src/noPlay/kotlin'
+        orionlab.java.srcDirs += ['src/noPlay/kotlin', 'src/orion/kotlin', 'src/orionlab/kotlin']
         independent.java.srcDirs += 'src/play/kotlin'
         playstore.java.srcDirs += 'src/play/kotlin'
     }
@@ -46,6 +48,10 @@ android {
         disable 'InvalidPackage'
         warningsAsErrors false
         checkReleaseBuilds false
+    }
+
+    buildFeatures {
+        resValues true
     }
 
     defaultConfig {
@@ -80,6 +86,21 @@ android {
         }
         fdroid {
             dimension "default"
+        }
+        // Orion Auth: sem Google Play Services, sem auth-core/wearable.
+        orion {
+            dimension "default"
+            applicationId "br.com.orion.auth"
+            manifestPlaceholders = [applicationName: "io.ente.auth.OrionApplication"]
+            resValue "string", "orion_source_commit", (project.findProperty("orionCommit") ?: "unknown").toString()
+        }
+        // Orion Auth LAB: homologacao local. Confia na CA privada do laboratorio
+        // (res/raw, injetada no build; nunca no flavor orion/producao).
+        orionlab {
+            dimension "default"
+            applicationId "br.com.orion.auth.lab"
+            manifestPlaceholders = [applicationName: "io.ente.auth.OrionLabApplication"]
+            resValue "string", "orion_source_commit", (project.findProperty("orionCommit") ?: "unknown").toString()
         }
     }
 
@@ -123,6 +144,14 @@ androidComponents {
     onVariants(selector().withFlavor("default", "fdroid")) { variant ->
         // Compress native libraries for direct APK distribution:
         // https://developer.android.com/build/releases/agp-4-2-0-release-notes#compress-native-libs-dsl
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+
+    onVariants(selector().withFlavor("default", "orionlab")) { variant ->
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+
+    onVariants(selector().withFlavor("default", "orion")) { variant ->
         variant.packaging.jniLibs.useLegacyPackaging.set(true)
     }
 }
