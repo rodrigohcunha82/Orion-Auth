@@ -4,6 +4,7 @@ import 'package:ente_accounts/models/user_details.dart';
 import 'package:ente_accounts/services/user_service.dart';
 import 'package:ente_auth/core/configuration.dart';
 import 'package:ente_auth/onboarding/view/onboarding_page.dart';
+import 'package:ente_auth/orion/groups_page.dart';
 import 'package:ente_auth/store/code_store.dart';
 import 'package:ente_auth/ui/settings/about_settings_page.dart';
 import 'package:ente_auth/ui/settings/account_settings_page.dart';
@@ -89,6 +90,13 @@ class SettingsPage extends StatelessWidget {
     }
 
     contents.addAll([
+      SettingsItem(
+        title: 'Grupos',
+        icon: HugeIcons.strokeRoundedFolder01,
+        semanticsIdentifier: 'auth_settings_groups',
+        onTap: () => pushAuthSettingsPage(context, const OrionGroupsPage()),
+      ),
+      const SizedBox(height: Spacing.sm),
       SettingsItem(
         title: l10n.data,
         icon: HugeIcons.strokeRoundedDatabase01,

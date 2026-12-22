@@ -14,6 +14,7 @@ import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/models/watch/state.dart';
 import 'package:ente_auth/onboarding/view/common/tag_chip.dart';
 import 'package:ente_auth/onboarding/view/setup_enter_secret_key_page.dart';
+import 'package:ente_auth/orion/hide_codes_button.dart';
 import 'package:ente_auth/orion/orion_config.dart';
 import 'package:ente_auth/services/authenticator_service.dart';
 import 'package:ente_auth/services/local_backup_service.dart';
@@ -1742,6 +1743,7 @@ class _HomePageState extends State<HomePage> with RouteAware {
             ),
             onPressed: navigateToLockScreen,
           ),
+        if (isOrionFlavor && !_showSearchBox) const HideCodesButton(),
         if (wide || !_showFilterRow)
           Padding(
             padding: EdgeInsetsDirectional.only(

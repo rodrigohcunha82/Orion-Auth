@@ -649,7 +649,8 @@ class _CodeWidgetState extends State<CodeWidget> {
             ),
             SizedBox(width: metrics.codeRowGap),
           ],
-          if (widget.code.type.isTOTPCompatible)
+          // ORION PATCH: o próximo código não é exibido.
+          if (widget.code.type.isTOTPCompatible && !isOrionFlavor)
             ConstrainedBox(
               constraints: BoxConstraints(
                 maxWidth:
@@ -708,7 +709,7 @@ class _CodeWidgetState extends State<CodeWidget> {
                 ),
               ),
             )
-          else
+          else if (!widget.code.type.isTOTPCompatible)
             IgnorePointer(
               ignoring: isSelectionActive,
               child: Tooltip(

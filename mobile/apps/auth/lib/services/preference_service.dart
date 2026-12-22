@@ -52,6 +52,13 @@ class PreferenceService {
     await _prefs.setStringList("tagOrder", order);
   }
 
+  /// Grupos criados na tela Grupos, mesmo ainda sem códigos.
+  List<String> orionGroups() => _prefs.getStringList("orionGroups") ?? [];
+
+  Future<void> setOrionGroups(List<String> groups) async {
+    await _prefs.setStringList("orionGroups", groups);
+  }
+
   bool hasShownCoachMark() {
     if (shouldSkipAuthGuidance) {
       return true;

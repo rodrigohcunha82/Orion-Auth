@@ -1,8 +1,10 @@
+import 'package:ente_auth/events/codes_updated_event.dart';
 import 'package:ente_auth/models/code.dart';
 import 'package:ente_auth/services/authenticator_service.dart';
 import 'package:ente_auth/services/preference_service.dart';
 import 'package:ente_auth/store/code_store.dart';
 import 'package:ente_auth/utils/dialog_util.dart';
+import 'package:ente_events/event_bus.dart';
 import 'package:ente_pure_utils/ente_pure_utils.dart';
 import 'package:ente_strings/ente_strings.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,7 +91,7 @@ class CodeDisplayStore {
           accountMode: accountMode,
           sortCodes: false,
         );
-    final tags = <String>{};
+    final tags = <String>{...PreferenceService.instance.orionGroups()};
     for (final code in codes) {
       if (code.hasError) continue;
       if (code.isTrashed) continue;
@@ -114,6 +116,7 @@ class CodeDisplayStore {
       firstButtonLabel: l10n.delete,
       isCritical: true,
       firstButtonOnTap: () async {
+        await _replaceGroup(tag, null);
         final order = PreferenceService.instance.tagOrder();
         if (order.remove(tag)) {
           await PreferenceService.instance.setTagOrder(order);
@@ -168,7 +171,47 @@ class CodeDisplayStore {
         .toList();
   }
 
+  Future<void> createGroup(String name) async {
+    final groups = PreferenceService.instance.orionGroups();
+    if (name.isEmpty || groups.contains(name)) return;
+    await PreferenceService.instance.setOrionGroups([...groups, name]);
+    Bus.instance.fire(CodesUpdatedEvent());
+  }
+
+  Future<void> _replaceGroup(String previous, String? updated) async {
+    final groups = PreferenceService.instance.orionGroups();
+    if (!groups.remove(previous)) return;
+    if (updated != null && !groups.contains(updated)) groups.add(updated);
+    await PreferenceService.instance.setOrionGroups(groups);
+    Bus.instance.fire(CodesUpdatedEvent());
+  }
+
+  /// Deixa o grupo exatamente com os códigos marcados.
+  Future<void> setGroupMembers(
+    String group,
+    List<Code> codes,
+    Set<String> selected,
+  ) async {
+    var changed = false;
+    for (final code in codes) {
+      final member = selected.contains(code.selectionKey);
+      if (member == code.display.tags.contains(group)) continue;
+      final tags = [...code.display.tags];
+      member ? tags.add(group) : tags.remove(group);
+      await _codeStore.addCode(
+        code.copyWith(display: code.display.copyWith(tags: tags)),
+        shouldSync: false,
+      );
+      changed = true;
+    }
+    if (changed &&
+        AuthenticatorService.instance.getAccountMode() == AccountMode.online) {
+      AuthenticatorService.instance.onlineSync().ignore();
+    }
+  }
+
   Future<void> editTag(String previousTag, String updatedTag) async {
+    await _replaceGroup(previousTag, updatedTag);
     final order = PreferenceService.instance.tagOrder();
     final index = order.indexOf(previousTag);
     if (index != -1) {
