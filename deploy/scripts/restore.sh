@@ -29,10 +29,17 @@ if [ "$MODE" = test ]; then
   sed -i "s/^ORION_PREFIX=.*/ORION_PREFIX=$ID/" "$T/.env"
   # api em modo silent (sem e-mails/alertas externos) e sem publicar portas
   sed -i 's/disable-registration:.*/disable-registration: true\n    silent: true/' "$T/config/museum.yaml"
+  set -a; . "$T/.env"; set +a
+  ORION_PREFIX="$ID"
+  C() { docker compose --project-directory "$(winpath "$T")" -f "$(winpath "$T")/compose.yaml" --env-file "$(winpath "$T")/.env" "$@"; }
+  # TRAVA: nomes fixos no compose fariam o "teste" atuar na stack real e o down -v apagaria os volumes dela.
+  RENDERED="$(C config)" || { note FAILED "compose invalido"; rm -rf "$WORK"; exit 1; }
+  FOREIGN="$(printf '%s\n' "$RENDERED" | sed -nE 's/^ *(container_)?name: *//p' | grep -v "^$ID" || true)"
+  if [ -n "$FOREIGN" ]; then
+    note FAILED "compose nao isolavel: nomes fixos; nada foi iniciado nem removido"; rm -rf "$WORK"; exit 1
+  fi
   cleanup() { docker compose --project-directory "$(winpath "$T")" -f "$(winpath "$T")/compose.yaml" --env-file "$(winpath "$T")/.env" down -v --remove-orphans >/dev/null 2>&1 || true; rm -rf "$WORK"; }
   trap cleanup EXIT
-  set -a; . "$T/.env"; set +a
-  C() { docker compose --project-directory "$(winpath "$T")" -f "$(winpath "$T")/compose.yaml" --env-file "$(winpath "$T")/.env" "$@"; }
   log "subindo ambiente isolado $ID"
   C up -d postgres storage
   wait_healthy "$ID-postgres" 120; wait_healthy "$ID-storage" 120

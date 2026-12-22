@@ -36,6 +36,8 @@ bash scripts/verify-backup.sh backups/orion-backup-<data>.tar.enc
 ```bash
 bash scripts/restore.sh test backups/orion-backup-<data>.tar.enc
 ```
+**Atenção:** o teste exige um `compose.yaml` com nomes derivados de `ORION_PREFIX`. Se houver nomes fixos (caso do MEXFS02 em 2026-12-22), o script recusa sem iniciar nem remover nada; não use versões anteriores de `restore.sh` nesse ambiente, pois poderiam apagar os volumes reais. `restore.sh apply` também supõe um serviço `proxy`, que o MEXFS02 não tem. Para testar um backup do MEXFS02, restaure-o em outra máquina usando o `compose.yaml` do repositório.
+
 Cria uma stack temporária `orion-restore-*` (sem portas publicadas, registro fechado, modo `silent`), restaura o dump e o storage, **compara as contagens de linhas com o backup**, sobe a API e exige healthcheck verde; ao final remove somente os recursos dessa stack. Emite uma linha JSON em `logs/restore-report.log`.
 
 **Evidência (ambiente local de teste, dados fictícios):**
