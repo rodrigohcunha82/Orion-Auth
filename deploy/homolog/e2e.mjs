@@ -290,6 +290,78 @@ rec("bloqueio apaga a chave da aba", !(await p.evaluate(() => sessionStorage.get
 await unlock();
 rec("desbloqueio com a senha e dados persistidos", await visible("Manual"));
 
+// 11. Três camadas: e-mail + 2FA ligados nas configurações e exigidos numa entrada nova
+const totpNow = async (secret) => {
+  const abc = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const bits = [...secret.replace(/=+$/, "")].map((c) => abc.indexOf(c).toString(2).padStart(5, "0")).join("");
+  const { createHmac } = await import("node:crypto");
+  const k = Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)));
+  const c = Buffer.alloc(8);
+  c.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
+  const h = createHmac("sha1", k).update(c).digest(), o = h[h.length - 1] & 15;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0");
+};
+await p.getByRole("button", { name: "Configurações" }).click();
+await p.getByRole("button", { name: "Ativar Verificação por e-mail", exact: true }).click();
+rec("verificação por e-mail ligada", await p.getByRole("button", { name: "Desativar Verificação por e-mail", exact: true }).waitFor({ timeout: 15000 }).then(() => true, () => false));
+const setup = p.waitForResponse((r) => r.url().endsWith("/users/two-factor/setup") && r.ok());
+await p.getByRole("button", { name: "Ativar Autenticação em duas etapas (TOTP)", exact: true }).click();
+const totpSecret = (await (await setup).json()).secretCode;
+await p.locator("img[src^='data:image/png']").waitFor();
+await shot("08-2fa-configurar");
+await p.locator("input[type=tel]").first().click();
+await p.keyboard.type(await totpNow(totpSecret));
+await p.waitForURL(/\/auth/, { timeout: 60000 }).catch(() => undefined);
+await sleep(2000);
+rec("2FA ligado", (await call("GET", "/users/two-factor/status")).json.status === true);
+const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 820 }, locale: "pt-BR" });
+const q = await ctx2.newPage();
+await clearMail();
+await q.goto(WEB + "/");
+await q.waitForURL(/login/);
+await q.fill("input[name=email]", EMAIL);
+await q.locator("input[name=email]").press("Enter");
+await q.waitForURL(/verify/);
+rec("entrada nova pede código por e-mail antes da senha", !(await q.locator("input[type=password]").count()));
+const second = await lastMail();
+await sleep(800);
+await q.keyboard.type(otpFrom(second));
+await q.waitForURL(/two-factor/, { timeout: 30000 });
+rec("depois pede o código TOTP", true);
+await q.screenshot({ path: path.join(OUT, "09-2fa-entrada.png") });
+await sleep(31000);
+await q.keyboard.type(await totpNow(totpSecret));
+const pw = q.locator("input[type=password]").first();
+await pw.waitFor({ timeout: 30000 });
+rec("por fim pede a senha", true);
+await pw.fill(PASS);
+await pw.press("Enter");
+rec("cofre abre com as três camadas", await q.waitForURL(/\/auth/, { timeout: 90000 }).then(() => true, () => false));
+await ctx2.close();
+// Desativar e ver a chave de recuperação exigem a senha
+await p.getByRole("button", { name: "Configurações" }).click();
+const dialog = p.getByRole("dialog");
+const confirm = async (value) => {
+  await dialog.locator("input[type=password]").fill(value);
+  await dialog.getByRole("button", { name: "Confirmar" }).click();
+};
+await p.getByRole("button", { name: "Desativar Autenticação em duas etapas (TOTP)", exact: true }).click();
+await confirm("senha-errada-123");
+await sleep(8000);
+rec("senha errada não desativa o 2FA", (await call("GET", "/users/two-factor/status")).json.status === true);
+await shot("10-seguranca");
+await confirm(PASS);
+rec("2FA desativado com a senha", await p.getByRole("button", { name: "Ativar Autenticação em duas etapas (TOTP)", exact: true }).waitFor({ timeout: 30000 }).then(() => true, () => false));
+await p.getByRole("button", { name: "Ver chave de recuperação" }).click();
+await confirm(PASS);
+const phrase = dialog.locator("text=/^([a-z]+ ){23}[a-z]+$/");
+rec("chave de recuperação exibida após a senha", await phrase.waitFor({ timeout: 30000 }).then(() => true, () => false));
+await p.getByRole("button", { name: "Desativar Verificação por e-mail", exact: true }).click();
+await confirm(PASS);
+rec("verificação por e-mail desativada com a senha", await p.getByRole("button", { name: "Ativar Verificação por e-mail", exact: true }).waitFor({ timeout: 30000 }).then(() => true, () => false));
+await p.getByRole("button", { name: "Fechar" }).click();
+
+
 const secrets = ["JBSWY3DPEHPK3PXP", SECRET_IMG, SECRET_CAM, "otpauth"];
 rec("nenhuma chave em texto claro enviada à API", !bodies.some((b) => secrets.some((s) => b.includes(s))));
 rec("só origens locais contatadas", [...origins].every((o) => [WEB, API, "null"].includes(o) || o.startsWith("data")), JSON.stringify([...origins]));

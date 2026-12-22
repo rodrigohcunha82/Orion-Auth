@@ -22,6 +22,7 @@ import { useColorScheme } from "@mui/material/styles";
 import { savedAuthToken } from "ente-base/token";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useState } from "react";
+import { SecuritySection } from "./SecuritySection";
 import { dialogPaper, plainButton } from "./ui";
 
 export const SettingsDialog: React.FC<{ onClose: () => void; onLogout: () => void }> = ({
@@ -66,6 +67,7 @@ export const SettingsDialog: React.FC<{ onClose: () => void; onLogout: () => voi
                         <Button sx={plainButton} onClick={() => void router.push("/change-password")}>Alterar senha</Button>
                         <Button sx={plainButton} onClick={onLogout}>Sair da conta</Button>
                     </Stack>
+                    <SecuritySection />
                     <Typography sx={{ fontWeight: 600, mt: 1 }}>Tema</Typography>
                     <ToggleButtonGroup exclusive size="small" value={mode ?? "system"}
                         onChange={(_, v: "light" | "dark" | "system" | null) => v && setMode(v)}>
