@@ -1,0 +1,54 @@
+# Homologação da versão 1.1. Projeto, nomes e portas próprios; tudo em 127.0.0.1.
+# http://localhost é contexto seguro no navegador (criptografia e câmera funcionam).
+name: orion-v11
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: orion
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ente_db
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -d ente_db -U orion"]
+      interval: 5s
+      retries: 20
+  storage:
+    image: ${STORAGE_IMAGE}
+    environment:
+      MINIO_ROOT_USER: orion
+      MINIO_ROOT_PASSWORD: ${STORAGE_PASSWORD}
+    command: server /data --address ":3200" --console-address "127.0.0.1:3201"
+    volumes: [minio:/data]
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8026:8025"]
+  api:
+    build: {context: ../../server}
+    image: orion-auth-api:1.1
+    depends_on:
+      postgres: {condition: service_healthy}
+    volumes: ["../../lab/museum.yaml:/museum.yaml:ro"]
+    ports: ["127.0.0.1:8011:8080"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/web/Dockerfile
+    image: orion-auth-web:1.1
+    environment:
+      ORION_API_ENDPOINT: "http://localhost:8011"
+    # A imagem de produção exige https; só aqui localhost também é aceito.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - "sed 's#https://\\*) ;;#https://*|http://localhost:*) ;;#' /entrypoint.sh > /tmp/entrypoint.sh && exec /bin/sh /tmp/entrypoint.sh"
+    ports: ["127.0.0.1:3011:8080"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+volumes:
+  pgdata:
+  minio:

@@ -68,7 +68,7 @@ const SyncBadge: React.FC<{ sync: Sync; now: number; onRetry: () => void }> = ({
         error: ["#E8736A", "Falha ao sincronizar"],
     }[sync.state] as [string, string];
     return (
-        <Button onClick={onRetry} title="Sincronizar agora"
+        <Button variant="text" color="inherit" onClick={onRetry} title="Sincronizar agora"
             sx={{ textTransform: "none", color: "text.secondary", fontSize: 12, gap: 0.75, whiteSpace: "nowrap" }}>
             <Box sx={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: color }} />
             {text}
@@ -251,7 +251,7 @@ export const Dashboard: React.FC = () => {
     if (!snapshot && sync.state == "syncing") return <LoadingIndicator />;
 
     const navItem = (label: string, selected: boolean, onClick: () => void) => (
-        <Button key={label} onClick={onClick}
+        <Button key={label} variant="text" color="inherit" onClick={onClick}
             sx={{
                 justifyContent: "flex-start", textTransform: "none", borderRadius: "8px", flexShrink: 0,
                 color: selected ? "text.primary" : "text.secondary",

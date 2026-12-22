@@ -14,3 +14,7 @@ orion-passwords*
 
 # Orion LAB: CA copiada em build (publica, mas nao versionada aqui)
 mobile/apps/auth/android/app/src/orionlab/res/raw/
+
+# Orion Auth: estado e segredos de homologação, e artefatos gerados
+/lab/
+/dist/

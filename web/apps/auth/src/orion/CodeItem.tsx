@@ -228,7 +228,7 @@ export const CodeItem: React.FC<Props> = ({
                 direction="row"
                 sx={{ alignItems: "center", justifyContent: "space-between", my: 1.5 }}
             >
-                {value(32)}
+                {value(code.length > 6 ? 26 : 32)}
                 <Ring code={code} now={now} size={34} />
             </Stack>
             <Stack direction="row" sx={{ alignItems: "center", gap: 0.75 }}>

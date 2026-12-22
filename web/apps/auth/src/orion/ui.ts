@@ -25,6 +25,8 @@ export const plainButton: SxProps<Theme> = {
     border: "1px solid",
     borderColor: "divider",
     color: "text.primary",
+    backgroundColor: "transparent",
+    "&:hover": { backgroundColor: "action.hover" },
 };
 
 export const dialogPaper = {
