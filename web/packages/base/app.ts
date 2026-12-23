@@ -37,7 +37,7 @@ export const desktopAppVersion = buildEnvDesktopAppVersion;
 export const staticAppTitle = {
     accounts: "Ente Accounts",
     albums: "Ente Photos",
-    auth: "Ente Auth",
+    auth: "Orion Auth",
     cast: "Ente Photos",
     embed: "Ente Photos",
     share: "Ente Locker",

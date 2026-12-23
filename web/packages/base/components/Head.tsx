@@ -40,6 +40,13 @@ export const CustomHead: React.FC<React.PropsWithChildren<CustomHeadProps>> = ({
         {/* ORION PATCH: Orion favicon. */}
         <link rel="icon" href="/images/orion-auth.svg" type="image/svg+xml" />
         <meta name="description" content={description} />
+        {/* ORION PATCH: nome e resumo na prévia de links. */}
+        <meta key="og:title" property="og:title" content={title} />
+        <meta
+            key="og:description"
+            property="og:description"
+            content={description}
+        />
         <meta name="viewport" content={viewportContent} />
         <meta name="referrer" content="strict-origin-when-cross-origin" />
     </Head>
