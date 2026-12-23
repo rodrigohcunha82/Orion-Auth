@@ -49,6 +49,8 @@ type SpaceAccountDeletionAccessResetter interface {
 }
 
 type UserController struct {
+	// ORION: convites e janela de cadastro (nil mantém o comportamento original).
+	OrionAdminRepo          *repo.OrionAdminRepository
 	UserRepo                *repo.UserRepository
 	TwoFactorRecoveryRepo   *two_factor_recovery.Repository
 	UsageRepo               *repo.UsageRepository

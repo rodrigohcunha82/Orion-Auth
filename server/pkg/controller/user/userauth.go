@@ -196,8 +196,14 @@ func (c *UserController) validateSendOTT(ctx *gin.Context, email string, purpose
 		if err != nil {
 			return false, stacktrace.Propagate(err, "")
 		}
-		if purpose == ente.SignUpOTTPurpose && viper.GetBool("internal.disable-registration") && signupState != signUpStateComplete {
-			return false, stacktrace.Propagate(ente.ErrPermissionDenied, "registration is disabled")
+		if purpose == ente.SignUpOTTPurpose && signupState != signUpStateComplete {
+			blocked, err := c.signupBlocked(email)
+			if err != nil {
+				return false, stacktrace.Propagate(err, "")
+			}
+			if blocked {
+				return false, stacktrace.Propagate(ente.ErrPermissionDenied, "registration is disabled")
+			}
 		}
 		if purpose == ente.SignUpOTTPurpose && signupState == signUpStateComplete {
 			disclosureErr = stacktrace.Propagate(ente.ErrUserAlreadyRegistered, "user has already completed sign up process")
@@ -629,13 +635,16 @@ func (c *UserController) onVerificationSuccess(context *gin.Context, email strin
 	userID, err := c.UserRepo.GetUserIDWithEmailUnrestricted(email)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			if viper.GetBool("internal.disable-registration") {
+			blocked, blockedErr := c.signupBlocked(email)
+			if blockedErr != nil {
+				return ente.EmailAuthorizationResponse{}, stacktrace.Propagate(blockedErr, "")
+			}
+			if blocked {
 				return ente.EmailAuthorizationResponse{}, stacktrace.Propagate(ente.ErrPermissionDenied, "")
-			} else {
-				userID, _, err = c.createUser(context, email, source)
-				if err != nil {
-					return ente.EmailAuthorizationResponse{}, stacktrace.Propagate(err, "")
-				}
+			}
+			userID, _, err = c.createUser(context, email, source)
+			if err != nil {
+				return ente.EmailAuthorizationResponse{}, stacktrace.Propagate(err, "")
 			}
 		} else {
 			return ente.EmailAuthorizationResponse{}, stacktrace.Propagate(err, "")

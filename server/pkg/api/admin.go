@@ -38,6 +38,9 @@ import (
 )
 
 type AdminHandler struct {
+	// ORION: administração do Orion Auth.
+	OrionAdminRepo         *repo.OrionAdminRepository
+	IsAdmin                func(userID int64) bool
 	UserRepo               *repo.UserRepository
 	EmailSubscriptionRepo  *repo.EmailSubscriptionRepository
 	CollectionRepo         *repo.CollectionRepository
@@ -179,6 +182,10 @@ func (h *AdminHandler) DeleteUser(c *gin.Context) {
 		return
 	}
 	adminID := auth.GetUserID(c.Request.Header)
+	if user.ID == adminID {
+		handler.Error(c, ente.NewBadRequestWithMessage("You cannot delete your own account here"))
+		return
+	}
 	logger := logrus.WithFields(logrus.Fields{
 		"user_id":    user.ID,
 		"admin_id":   adminID,
@@ -210,6 +217,16 @@ func (h *AdminHandler) isFreshAdminToken(c *gin.Context) error {
 		return err
 	}
 	if (creationTime + time.MicroSecondsInOneMinute*AdminTokenValidityInMinutes) < time.Microseconds() {
+		// ORION: sessão antiga confirmada por código enviado ao administrador.
+		if h.OrionAdminRepo != nil {
+			elevated, err := h.OrionAdminRepo.IsElevated(tokenHash[:], time.Microseconds())
+			if err != nil {
+				return err
+			}
+			if elevated {
+				return nil
+			}
+		}
 		err = ente.NewBadRequestError(&ente.ApiErrorParams{
 			Message: "Token is too old",
 		})

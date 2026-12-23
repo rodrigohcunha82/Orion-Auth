@@ -141,31 +141,33 @@ func RequireAuthApp() gin.HandlerFunc {
 // NOTE: Should be added after TokenAuthMiddleware middleware
 func (m *AuthMiddleware) AdminAuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		userID := auth.GetUserID(c.Request.Header)
-		admins := viper.GetIntSlice("internal.admins")
-		for _, admin := range admins {
-			if int64(admin) == userID {
-				c.Next()
-				return
-			}
-		}
-		// The config allows alternatively specifying a singular admin ID to
-		// workaround Viper issues in passing env vars for an int slice.
-		admin := viper.GetInt("internal.admin")
-		if len(admins) == 0 && admin != 0 {
-			if int64(admin) == userID {
-				c.Next()
-				return
-			}
-		}
-		// if no admins are set, then check if the user is first user in the system
-		if len(admins) == 0 && admin == 0 {
-			id, err := m.UserAuthRepo.GetMinUserID()
-			if err == nil && id == userID {
-				c.Next()
-				return
-			}
+		if m.IsAdmin(auth.GetUserID(c.Request.Header)) {
+			c.Next()
+			return
 		}
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "insufficient permissions"})
 	}
+}
+
+// IsAdmin aplica a regra de administrador: internal.admins, internal.admin ou,
+// sem nenhum dos dois, a primeira conta do servidor.
+func (m *AuthMiddleware) IsAdmin(userID int64) bool {
+	admins := viper.GetIntSlice("internal.admins")
+	for _, admin := range admins {
+		if int64(admin) == userID {
+			return true
+		}
+	}
+	// The config allows alternatively specifying a singular admin ID to
+	// workaround Viper issues in passing env vars for an int slice.
+	admin := viper.GetInt("internal.admin")
+	if len(admins) == 0 && admin != 0 {
+		return int64(admin) == userID
+	}
+	// if no admins are set, then check if the user is first user in the system
+	if len(admins) == 0 && admin == 0 {
+		id, err := m.UserAuthRepo.GetMinUserID()
+		return err == nil && id == userID
+	}
+	return false
 }

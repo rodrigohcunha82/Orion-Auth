@@ -1035,7 +1035,11 @@ func main() {
 	privateAPI.GET("/storage-bonus/referral-view", storageBonusHandler.GetReferralView)
 	privateAPI.POST("/storage-bonus/referral-claim", storageBonusHandler.ClaimReferral)
 
+	orionAdminRepo := &repo.OrionAdminRepository{DB: db}
+	userController.OrionAdminRepo = orionAdminRepo
 	adminHandler := &api.AdminHandler{
+		OrionAdminRepo:         orionAdminRepo,
+		IsAdmin:                authMiddleware.IsAdmin,
 		UserRepo:               userRepo,
 		EmailSubscriptionRepo:  emailSubscriptions,
 		CollectionRepo:         collectionRepo,
@@ -1057,6 +1061,13 @@ func main() {
 		PasskeyController:      passkeyCtrl,
 		StorageBonusCtl:        storageBonusCtrl,
 	}
+	privateAPI.GET("/orion/admin-status", adminHandler.OrionAdminStatus)
+	adminAPI.GET("/orion/overview", adminHandler.OrionOverview)
+	adminAPI.POST("/orion/invites", adminHandler.OrionInvite)
+	adminAPI.DELETE("/orion/invites", adminHandler.OrionCancelInvite)
+	adminAPI.PUT("/orion/registration", adminHandler.OrionSetRegistration)
+	adminAPI.POST("/orion/elevate/code", adminHandler.OrionSendElevationCode)
+	adminAPI.POST("/orion/elevate", adminHandler.OrionElevate)
 	adminAPI.POST("/mail", adminHandler.SendMail)
 	adminAPI.POST("/mail/subscribe", adminHandler.SubscribeMail)
 	adminAPI.POST("/email-subscriptions/backfill-from-listmonk", adminHandler.BackfillEmailSubscriptionsFromListmonk)
