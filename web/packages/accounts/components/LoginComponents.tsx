@@ -61,6 +61,7 @@ const AccountsPageFooterWithHost: React.FC<React.PropsWithChildren> = ({
             <AccountsPageFooter>{children}</AccountsPageFooter>
             {host && (
                 <Typography
+                    data-server-host
                     variant="small"
                     sx={{ mx: "4px", color: "text.faint" }}
                 >

@@ -25,6 +25,7 @@ import {
     useSetupLogs,
 } from "ente-base/components/utils/hooks-app";
 import { AutoLock } from "@/orion/AutoLock";
+import { stepForPath } from "@/orion/sky/logic";
 import { orionTheme } from "@/orion/theme";
 import { BaseContext, deriveBaseContext } from "ente-base/context";
 import log from "ente-base/log";
@@ -48,7 +49,7 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
         logStartupBanner(savedLocalUser()?.id);
     }, []);
 
-    const { events: routerEvents } = useRouter();
+    const { events: routerEvents, pathname } = useRouter();
 
     useEffect(() => {
         if (!isExtension) return;
@@ -126,7 +127,19 @@ const App: React.FC<AppProps> = ({ Component, pageProps }) => {
                         </Stack>
                     ) : (
                         <>
-                            {isChangingRoute && <TranslucentLoadingOverlay />}
+                            {isChangingRoute && (
+                                // Sobre o céu, o véu de troca de tela é
+                                // escuro, sem clarão no tema claro.
+                                <div
+                                    className={
+                                        stepForPath(pathname) === undefined
+                                            ? undefined
+                                            : "dark"
+                                    }
+                                >
+                                    <TranslucentLoadingOverlay />
+                                </div>
+                            )}
                             <Component {...pageProps} />
                         </>
                     )}

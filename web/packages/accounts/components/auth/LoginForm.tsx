@@ -71,7 +71,7 @@ export function LoginForm({
                                 </TextLink>
                             </AccountPrompt>
                         )}
-                        <Host>{host ?? ""}</Host>
+                        <Host data-server-host>{host ?? ""}</Host>
                     </AccountActions>
                 </FormFooter>
             </Form>

@@ -1,9 +1,7 @@
 {
     "title_auth": "Orion Auth",
-    "authenticator_auth_headline": "Seus códigos 2FA, só seus",
-    "photos_auth_subtitle": "Criptografado de ponta a ponta. Hospedado por você.",
-    "authenticator_auth_free": "Cofre privado, sem conta em nuvem de terceiros",
-    "auth_independently_audited": "Sem telemetria e sem serviços externos",
+    "auth_new_account_prompt": "\u200b",
+    "sign_up": "Tenho um convite",
     "auth_search_codes": "Buscar códigos",
     "auth_copy_code_failed": "Não foi possível copiar o código",
     "auth_edit_in_mobile_app": "Para adicionar ou editar contas, use o aplicativo Orion Auth no Android.",

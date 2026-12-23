@@ -41,7 +41,7 @@ export function CredentialsForm({
                         {t("change_email")}
                     </TextLink>
                 </FooterLinks>
-                <Host>{host ?? ""}</Host>
+                <Host data-server-host>{host ?? ""}</Host>
             </FormFooter>
         </>
     );

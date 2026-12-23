@@ -1,7 +1,14 @@
-import { AuthPageShell } from "ente-accounts/components/auth/AuthPageShell";
-import type { AuthPresentationConfig } from "ente-accounts/components/auth/styles";
-import { t } from "i18next";
+import { SkyCanvas } from "@/orion/sky/SkyCanvas";
+import { stepForPath } from "@/orion/sky/logic";
+import { markSignIn } from "@/orion/sky/VaultOpening";
+import { Box, GlobalStyles, Typography } from "@mui/material";
+import {
+    createAuthColorVariables,
+    type AuthPresentationConfig,
+} from "ente-accounts/components/auth/styles";
+import { useRouter } from "next/router";
 import type React from "react";
+import { useEffect } from "react";
 
 interface AuthShellProps extends React.PropsWithChildren {
     contentWidth?: 400 | 420;
@@ -22,31 +29,77 @@ const authenticatorAuthTheme: AuthPresentationConfig = {
     passwordMessage: "#666",
     passwordMessageDark: "#999",
     textDisabledDark: "#808080",
+    darkContentBackground: "#162338",
     mobileBrandHeight: 196,
     illustrationHeights: { desktop: 245, tablet: 185, mobile: 137, wide: 278 },
 };
 
+/**
+ * Moldura das telas de entrada: o céu na tela inteira e o formulário num cartão
+ * no centro. O céu é sempre noturno, então o conteúdo usa o tema escuro.
+ */
 export function AuthShell({
     children,
-    contentWidth,
-    viewportHeight,
+    contentWidth = 400,
+    viewportHeight = "100svh",
 }: AuthShellProps): React.JSX.Element {
+    const { pathname } = useRouter();
+    const step = stepForPath(pathname);
+
+    useEffect(() => {
+        if (step !== undefined) markSignIn();
+    }, [step]);
+
     return (
-        <AuthPageShell
-            brand={{
-                headline: t("authenticator_auth_headline"),
-                subtitle: t("photos_auth_subtitle"),
-                bullets: [
-                    t("authenticator_auth_free"),
-                    t("photos_auth_no_ads_no_spying"),
-                    t("auth_independently_audited"),
-                ],
+        <Box
+            component="main"
+            className="dark"
+            sx={{
+                minHeight: viewportHeight,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                boxSizing: "border-box",
+                color: "#F1F5F9",
+                px: 2,
+                pt: "104px",
+                pb: 3,
+                // O endereço do servidor não aparece nas telas de entrada.
+                "& [data-server-host]": { display: "none" },
             }}
-            presentationConfig={authenticatorAuthTheme}
-            contentWidth={contentWidth}
-            viewportHeight={viewportHeight}
         >
-            {children}
-        </AuthPageShell>
+            <GlobalStyles
+                styles={createAuthColorVariables(authenticatorAuthTheme)}
+            />
+            <SkyCanvas step={step} />
+            <Typography
+                sx={{
+                    position: "absolute",
+                    top: 16,
+                    left: 20,
+                    fontWeight: 700,
+                }}
+            >
+                Orion Auth
+            </Typography>
+            <Box
+                sx={{
+                    position: "relative",
+                    width: "100%",
+                    maxWidth: contentWidth + 64,
+                    my: "auto",
+                    p: { xs: 3, sm: 4 },
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "24px",
+                    boxSizing: "border-box",
+                    borderRadius: "20px",
+                    border: "1px solid #293C58",
+                    backgroundColor: "var(--auth-ui-content-background)",
+                }}
+            >
+                {children}
+            </Box>
+        </Box>
     );
 }

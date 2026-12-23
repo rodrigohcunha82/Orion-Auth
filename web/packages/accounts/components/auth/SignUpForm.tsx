@@ -154,7 +154,7 @@ export function SignUpForm({
                             {t("login")}
                         </TextLink>
                     </AccountPrompt>
-                    {host ? <Host>{host}</Host> : null}
+                    {host ? <Host data-server-host>{host}</Host> : null}
                 </FormFooter>
             </Form>
         </>

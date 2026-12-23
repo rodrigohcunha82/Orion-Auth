@@ -1,4 +1,5 @@
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { useVaultOpening, VaultOpening } from "./sky/VaultOpening";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -16,7 +17,6 @@ import {
     ToggleButtonGroup,
     Typography,
 } from "@mui/material";
-import { LoadingIndicator } from "ente-base/components/loaders";
 import { useBaseContext } from "ente-base/context";
 import log from "ente-base/log";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -81,6 +81,7 @@ const SyncBadge: React.FC<{ sync: Sync; now: number; onRetry: () => void }> = ({
 export const Dashboard: React.FC = () => {
     const { logout, showMiniDialog } = useBaseContext();
     const { snapshot, masterKey, sync, refresh } = useVault();
+    const opening = useVaultOpening(!snapshot && sync.state == "syncing");
     const now = useNow(snapshot?.timeOffset ?? 0);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState<Filter>({ kind: "all" });
@@ -253,7 +254,7 @@ export const Dashboard: React.FC = () => {
         return `${added} importados, ${skipped} já existiam.`;
     };
 
-    if (!snapshot && sync.state == "syncing") return <LoadingIndicator />;
+    if (opening) return <VaultOpening />;
 
     const navItem = (label: string, selected: boolean, onClick: () => void) => (
         <Button key={label} variant="text" color="inherit" onClick={onClick}
