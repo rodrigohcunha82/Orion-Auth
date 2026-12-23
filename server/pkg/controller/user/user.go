@@ -205,6 +205,7 @@ func (c *UserController) SetAttributes(userID int64, request ente.SetUserAttribu
 	if err != nil {
 		return stacktrace.Propagate(err, "")
 	}
+	c.consumeInvite(userID)
 	return nil
 }
 

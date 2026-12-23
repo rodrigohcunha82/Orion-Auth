@@ -105,3 +105,35 @@ func TestOrionAdminElevationCode(t *testing.T) {
 		t.Fatal("tentativas esgotadas deveriam invalidar o código")
 	}
 }
+
+func TestOrionInviteConsumedWhenSignupCompletes(t *testing.T) {
+	testutil.WithServerRoot(t)
+	db := testutil.RequireTestDB(t)
+	testutil.ResetTables(t, db)
+	t.Cleanup(func() {
+		testutil.ResetTables(t, db)
+		_, _ = db.Exec(`TRUNCATE orion_signup_invites`)
+	})
+	userID := testutil.InsertUser(t, db, testutil.UserFixture{Email: "novo@example.com", CreationTime: 1})
+	admin := &repo.OrionAdminRepository{DB: db}
+	c := &UserController{
+		OrionAdminRepo: admin,
+		HashingKey:     testutil.HashingKey(),
+		UserRepo: &repo.UserRepository{DB: db, SecretEncryptionKey: testutil.SecretEncryptionKey(),
+			HashingKey: testutil.HashingKey()},
+	}
+	hash, err := crypto.GetHash("novo@example.com", testutil.HashingKey())
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Microseconds()
+	if err := admin.UpsertInvite(repo.OrionInvite{EmailHash: hash, EncryptedEmail: []byte("x"),
+		Nonce: []byte("n"), CreatedAt: now, ExpiresAt: now + time.MicroSecondsInOneMinute}, 1); err != nil {
+		t.Fatal(err)
+	}
+	c.consumeInvite(userID)
+	invites, err := admin.ActiveInvites(now)
+	if err != nil || len(invites) != 0 {
+		t.Fatalf("o convite deveria ter sido consumido: %d %v", len(invites), err)
+	}
+}

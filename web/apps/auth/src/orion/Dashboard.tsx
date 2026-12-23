@@ -20,6 +20,8 @@ import { LoadingIndicator } from "ente-base/components/loaders";
 import { useBaseContext } from "ente-base/context";
 import log from "ente-base/log";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AdminPanel } from "./admin/AdminPanel";
+import { isAdmin } from "./admin/api";
 import { CodeItem, type CodeAction, type ViewMode } from "./CodeItem";
 import { EditorDialog, type EditorSource } from "./EditorDialog";
 import {
@@ -39,7 +41,7 @@ import { panel, plainButton, primaryButton } from "./ui";
 import { useVault, type Sync } from "./useVault";
 import { ConflictError, createCode, deleteCode, updateCode, type Entry } from "./vault";
 
-type Filter = { kind: "all" | "favorites" | "trash" } | { kind: "tag"; tag: string };
+type Filter = { kind: "all" | "favorites" | "trash" | "admin" } | { kind: "tag"; tag: string };
 
 const clipboardClearMs = 30_000;
 
@@ -88,6 +90,7 @@ export const Dashboard: React.FC = () => {
     const [editor, setEditor] = useState<{ entry?: Entry; source: EditorSource }>();
     const [dialog, setDialog] = useState<"transfer" | "settings">();
     const [toast, setToast] = useState<string>();
+    const [admin, setAdmin] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
     const clearTimer = useRef<number>(undefined);
 
@@ -106,6 +109,8 @@ export const Dashboard: React.FC = () => {
         document.addEventListener("keydown", onKey);
         return () => document.removeEventListener("keydown", onKey);
     }, []);
+
+    useEffect(() => void isAdmin().then(setAdmin).catch((e: unknown) => log.warn("No admin status", e)), []);
 
     const entries = useMemo(() => snapshot?.entries ?? [], [snapshot]);
     const active = entries.filter((e) => !e.code.codeDisplay?.trashed);
@@ -301,8 +306,10 @@ export const Dashboard: React.FC = () => {
                     {tags.map((t) => navItem(t, filter.kind == "tag" && filter.tag == t, () => setFilter({ kind: "tag", tag: t })))}
                     {navItem("Lixeira", filter.kind == "trash", () => setFilter({ kind: "trash" }))}
                     {navItem("Importar e exportar", false, () => setDialog("transfer"))}
+                    {admin && navItem("Administração", filter.kind == "admin", () => setFilter({ kind: "admin" }))}
                 </Stack>
                 <Box component="main" sx={{ flex: 1, minWidth: 0, overflow: "auto", p: 2 }}>
+                    {filter.kind == "admin" ? <AdminPanel /> : <>
                     {!!snapshot?.unreadable && (
                         <Alert severity="warning" sx={{ mb: 1.5 }}>
                             {snapshot.unreadable} item(ns) não puderam ser lidos.
@@ -353,6 +360,7 @@ export const Dashboard: React.FC = () => {
                             ))}
                         </>
                     )}
+                    </>}
                 </Box>
             </Stack>
             {editor && (
