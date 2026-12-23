@@ -8,7 +8,7 @@ Liberar e controlar quem usa o Orion Auth por uma tela, sem comandos no servidor
 - Convite por e-mail (48 h): só o endereço convidado cria conta; o cadastro continua fechado para os demais.
 - Chave "cadastro aberto para qualquer pessoa", que se fecha sozinha após 1 h.
 - Usuários: listar, suspender, reativar, excluir (com confirmação). Nunca a própria conta.
-- Ações sensíveis exigem login recente (10 min) ou a senha de novo.
+- Ações sensíveis exigem login recente (10 min) ou um código de 6 dígitos enviado ao e-mail do administrador.
 - A tela nunca mostra códigos 2FA.
 
 ## Fora do escopo
