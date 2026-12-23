@@ -55,6 +55,7 @@ services:
       - -c
       - "sed 's#https://\\*) ;;#https://*|http://localhost:*) ;;#' /entrypoint.sh > /tmp/entrypoint.sh && exec /bin/sh /tmp/entrypoint.sh"
     ports: ["127.0.0.1:3011:8080"]
+    volumes: ["../../lab/downloads:/downloads:ro"]
     read_only: true
     tmpfs: ["/tmp:size=64m,mode=1777"]
     security_opt: ["no-new-privileges:true"]

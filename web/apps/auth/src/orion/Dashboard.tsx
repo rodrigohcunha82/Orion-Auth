@@ -23,6 +23,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { AdminPanel } from "./admin/AdminPanel";
 import { isAdmin } from "./admin/api";
 import { CodeItem, type CodeAction, type ViewMode } from "./CodeItem";
+import { DownloadDialog } from "./download/DownloadDialog";
 import { EditorDialog, type EditorSource } from "./EditorDialog";
 import {
     codeToDraft,
@@ -89,7 +90,7 @@ export const Dashboard: React.FC = () => {
     const [sort, setSort] = useState<SortMode>(() => pref("orionSort", ["alpha", "manual", "category"], "alpha"));
     const [hidden, setHidden] = useState(() => pref("orionHidden", ["1", "0"], "0") == "1");
     const [editor, setEditor] = useState<{ entry?: Entry; source: EditorSource }>();
-    const [dialog, setDialog] = useState<"transfer" | "settings">();
+    const [dialog, setDialog] = useState<"transfer" | "settings" | "download">();
     const [toast, setToast] = useState<string>();
     const [admin, setAdmin] = useState(false);
     const searchRef = useRef<HTMLInputElement>(null);
@@ -307,6 +308,7 @@ export const Dashboard: React.FC = () => {
                     {tags.map((t) => navItem(t, filter.kind == "tag" && filter.tag == t, () => setFilter({ kind: "tag", tag: t })))}
                     {navItem("Lixeira", filter.kind == "trash", () => setFilter({ kind: "trash" }))}
                     {navItem("Importar e exportar", false, () => setDialog("transfer"))}
+                    {navItem("Baixar aplicativo", false, () => setDialog("download"))}
                     {admin && navItem("Administração", filter.kind == "admin", () => setFilter({ kind: "admin" }))}
                 </Stack>
                 <Box component="main" sx={{ flex: 1, minWidth: 0, overflow: "auto", p: 2 }}>
@@ -378,6 +380,7 @@ export const Dashboard: React.FC = () => {
             {dialog == "settings" && (
                 <SettingsDialog onClose={() => setDialog(undefined)} onLogout={logout} />
             )}
+            {dialog == "download" && <DownloadDialog onClose={() => setDialog(undefined)} />}
             <Snackbar open={!!toast} autoHideDuration={4000} onClose={() => setToast(undefined)} message={toast} />
         </Stack>
     );

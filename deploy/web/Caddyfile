@@ -6,10 +6,23 @@
 
 # HTTP interno (rede orion-auth-network). TLS e terminado no proxy.
 :8080 {
-	root * /tmp/srv
 	encode zstd gzip
-	file_server
-	try_files {path} {path}.html {path}/index.html
+
+	# Instalador do aplicativo, fora da imagem: basta trocar o arquivo na pasta montada.
+	handle_path /downloads/* {
+		root * /downloads
+		header *.apk Content-Type application/vnd.android.package-archive
+		header *.apk Content-Disposition attachment
+		file_server
+	}
+	handle /healthz {
+		respond 200
+	}
+	handle {
+		root * /tmp/srv
+		try_files {path} {path}.html {path}/index.html
+		file_server
+	}
 
 	header {
 		Content-Security-Policy "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' {$ORION_API_ENDPOINT}; worker-src 'self' blob:; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'"
@@ -28,6 +41,4 @@
 	header /icons.json Cache-Control "no-cache"
 	@private not path /_next/static/* /icons.json
 	header @private Cache-Control "no-store"
-
-	respond /healthz 200
 }

@@ -39,6 +39,8 @@ export const CustomHead: React.FC<React.PropsWithChildren<CustomHeadProps>> = ({
         <title>{title}</title>
         {/* ORION PATCH: Orion favicon. */}
         <link rel="icon" href="/images/orion-auth.svg" type="image/svg+xml" />
+        {/* ORION PATCH: ícone do atalho na tela de início do iPhone. */}
+        <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
         <meta name="description" content={description} />
         {/* ORION PATCH: nome e resumo na prévia de links. */}
         <meta key="og:title" property="og:title" content={title} />
